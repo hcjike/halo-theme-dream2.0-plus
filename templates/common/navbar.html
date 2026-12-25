@@ -134,7 +134,7 @@
                 <div class="navbar-lang" th:if="${currentLang != null}">
                     <button type="button" class="navbar-lang-toggle"
                             th:aria-label="#{common.navbar.language.title}"
-                            th:title="${currentLang.nativeLabel}"
+                            th:title="${currentLang.name}"
                             aria-haspopup="true"
                             aria-expanded="false">
                         <svg class="navbar-lang-bg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.28" stroke-linecap="round" aria-hidden="true" focusable="false">
@@ -157,10 +157,10 @@
                                    th:hreflang="${lang.locale}"
                                    th:lang="${lang.locale}"
                                    th:dir="${lang.dir}"
-                                   th:title="${lang.nativeLabel}"
+                                   th:title="${lang.name}"
                                    th:aria-current="${lang.current ? 'page' : null}"
                                    data-not-pjax data-no-swup data-multilingual-ignore>
-                                    <span class="navbar-lang-item-name" th:text="${lang.nativeLabel}">English</span>
+                                    <span class="navbar-lang-item-name" th:text="${lang.name}">English</span>
                                     <svg class="navbar-lang-check" th:if="${lang.current}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
                                         <path d="M5 12.5l4.5 4.5L19 7.5"/>
                                     </svg>
@@ -333,10 +333,10 @@
                                th:hreflang="${lang.locale}"
                                th:lang="${lang.locale}"
                                th:dir="${lang.dir}"
-                               th:title="${lang.nativeLabel}"
+                               th:title="${lang.name}"
                                th:aria-current="${lang.current ? 'page' : null}"
                                data-not-pjax data-no-swup data-multilingual-ignore>
-                                <span th:text="${lang.nativeLabel}">English</span>
+                                <span th:text="${lang.name}"></span>
                                 <i class="ri-check-line" th:if="${lang.current}"></i>
                             </a>
                         </li>
