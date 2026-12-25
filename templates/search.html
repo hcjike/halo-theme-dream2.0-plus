@@ -9,120 +9,17 @@
                 <div>[[#{page.search.title}]]</div>
             </div>
             <div class="search-box">
-                <script th:inline="javascript">
-                  $(function () {
-                    var boxSearchContentInput = $('#box-search-content-input')
-                    if (boxSearchContentInput) {
-                      boxSearchContentInput.val('')
-                    }
-                    let timer
-                    var searchForm = document.getElementById('dream-search-form')
-                    var target = [[${theme.config.page_config.search.search_target}]]
-                    var searchInput = document.getElementById('halo-search-form-text-input')
-                    var searchResult = $('#dream-search-result')
-                    var searchResultEmpty = $('#dream-search-result-empty')
-                    var searchResultLimit = $('#halo-search-form-limit').val()
-                    var timeFormat = [[${theme.config.basic_info.global_time_format}]]
-                    var updateMessage = [[#{page.search.update}]]
-                    var searchLanguage = (typeof DreamConfig !== 'undefined' && DreamConfig.current_language) ? DreamConfig.current_language : ''
-                    searchForm.addEventListener('submit', function (event) {
-                      event.preventDefault()
-                      findResult(searchInput.value)
-                    })
-                    document.addEventListener('keydown', function (event) {
-                      if (event.key === 'Enter') {
-                        if (searchForm.contains(document.activeElement)) {
-                          event.preventDefault()
-                          findResult(searchInput.value)
-                        }
-                      }
-                    })
-                    // 监听输入事件
-                    searchInput.addEventListener('input', function (event) {
-                      clearTimeout(timer)
-                      timer = setTimeout(function () {
-                        findResult(searchInput.value)
-                      }, 150)
-                    })
-
-                    function findResult(keyword) {
-                      if (!keyword) {
-                        searchResult.empty()
-                        searchResultEmpty.show()
-                        return
-                      }
-                      Utils.request({
-                        url: '/apis/api.halo.run/v1alpha1/indices/-/search' + (searchLanguage ? '?language=' + encodeURIComponent(searchLanguage) : ''),
-                        returnRaw: true,
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        data: JSON.stringify({
-                          keyword,
-                          limit: (searchResultLimit && searchResultLimit !== '') ? searchResultLimit : 10,
-                          highlightPreTag: '<mark>',
-                          highlightPostTag: '</mark>'
-                        }),
-                        noErrorTip: true
-                      })
-                        .then((_res) => {
-                          if (_res.hits.length > 0) {
-                            searchResultEmpty.hide()
-                            searchResult.empty()
-                            for (var i = 0; i < _res.hits.length; i++) {
-                              try {
-                                var hit = _res.hits[i]
-                                var title = Utils.removeHTMLTags(hit.title, 'mark')
-                                var titleNoTag = Utils.removeHTMLTags(title)
-                                var description = hit.content ? Utils.removeHTMLTags(hit.content) : ''
-
-                                searchResult.append('<div class="widget card search-page">\n' +
-                                  '<div class="card-content main">\n' +
-                                  `<a aria-label="${titleNoTag}" title="${titleNoTag}" href="` + hit.permalink + '" ' + ' target="' + target + '">\n' +
-                                  '<h2 class="title">' + title + '</h2>\n' +
-                                  '</a>\n' +
-                                  (description ?
-                                    ('<div class="main-content not-toc description">\n' + description +
-                                      '\n</div>\n') : '') +
-                                  '<hr/>\n' +
-                                  '<div class="meta">\n' +
-                                  '<div></div>\n' +
-                                  // '<div>'+ ('post.content.halo.run' === hit.type ? '文章' : ('moment.moment.halo.run' === hit.type ? '瞬间' : '文档')) +'</div>\n' +
-                                  '<em>' + updateMessage.replace('{0}', Utils.formatDate(hit.updateTimestamp, timeFormat)) + '</em>\n' +
-                                  '</div>\n' +
-                                  '</div>\n')
-                                // eslint-disable-next-line no-empty
-                              } catch (e) {
-                              }
-                            }
-                          } else {
-                            searchResultEmpty.show()
-                            searchResult.empty()
-                          }
-                        })
-                        .catch((err) => {
-                          searchResultEmpty.show()
-                          searchResult.empty()
-                        })
-                    }
-
-                    var keyword = Utils.getParameterByName('keyword')
-                    if (keyword) {
-                      var event = new Event('input', {bubbles: true})
-                      searchInput.dispatchEvent(event)
-                    }
-                  })
-                </script>
-                <form id="dream-search-form" class="search-form-inner" method="get"
+                <form id="dream-search-form" class="search-form-inner" method="get" data-pjax
                       th:action="${theme.config.basic_info.enable_multilingual != false and multilingualFinder != null ? multilingualFinder.localizeUrl('/search') : '/search'}" role="search">
                     <input id="halo-search-form-limit" type="hidden" name="limit"
-                           th:value="${theme.config.page_config.search.search_limit}">
+                           th:value="${#strings.isEmpty(theme.config.page_config.search.search_limit) ? 10 : theme.config.page_config.search.search_limit}">
                     <input
                             id="halo-search-form-text-input"
                             class="text-input"
                             type="search"
                             name="keyword"
                             th:placeholder="#{page.search.input.placeholder}"
-                            th:value="${searchResult.keyword}"
+                            th:value="${searchResult?.keyword}"
                     />
                     <button class="search-form-btn" th:title="#{page.search.button.title}"
                             type="submit">
@@ -133,8 +30,36 @@
         </div>
 
         <div id="dream-search-result">
+            <div class="widget card search-page"
+                 th:if="${searchResult != null}"
+                 th:each="hit : ${searchResult.hits}"
+                 th:with="hlOpen='__DREAM_SEARCH_HL_OPEN__',
+                          hlClose='__DREAM_SEARCH_HL_CLOSE__',
+                          titleRaw=${hit.title ?: ''},
+                          contentRaw=${hit.content ?: ''},
+                          titleText=${titleRaw.replaceAll('<[^>]*>', '')},
+                          titleHtml=${#strings.escapeXml(titleRaw.replace('<B>', hlOpen).replace('</B>', hlClose).replace('<b>', hlOpen).replace('</b>', hlClose).replace('<mark>', hlOpen).replace('</mark>', hlClose).replaceAll('<[^>]*>', '')).replace(hlOpen, '<mark>').replace(hlClose, '</mark>')},
+                          contentHtml=${#strings.escapeXml(contentRaw.replace('<B>', hlOpen).replace('</B>', hlClose).replace('<b>', hlOpen).replace('</b>', hlClose).replace('<mark>', hlOpen).replace('</mark>', hlClose).replaceAll('<[^>]*>', '')).replace(hlOpen, '<mark>').replace(hlClose, '</mark>')}">
+                <div class="card-content main">
+                    <a th:href="@{${hit.permalink}}"
+                       th:target="${theme.config.page_config.search.search_target}"
+                       th:title="${titleText}"
+                       th:aria-label="${titleText}">
+                        <h2 class="title" th:utext="${titleHtml}"></h2>
+                    </a>
+                    <div class="main-content not-toc description" th:if="${!#strings.isEmpty(contentHtml)}"
+                         th:utext="${contentHtml}"></div>
+                    <hr/>
+                    <div class="meta">
+                        <div></div>
+                        <em th:if="${hit.updateTimestamp != null}"
+                            th:text="${#messages.msg('page.search.update', #temporals.format(hit.updateTimestamp, theme.config.basic_info.global_time_format))}"></em>
+                    </div>
+                </div>
+            </div>
         </div>
-        <div id="dream-search-result-empty" class="widget card search-page">
+        <div id="dream-search-result-empty" class="widget card search-page"
+             th:if="${searchResult == null or #lists.isEmpty(searchResult.hits)}">
             <div class="result-empty">
                 <div class="result-empty-tips" th:utext="${theme.config.page_config.search.search_empty_tips}"></div>
             </div>

@@ -467,6 +467,31 @@ const swup = new Swup({
 /* 供插件页面或调试时手动触发导航 */
 window.dreamSwup = swup
 
+/*
+ * Swup 只接管链接点击，不处理表单提交；Pjax 默认触发器会接管同域表单。
+ * 对带 data-pjax 的 GET 表单补齐同样的无刷新导航，供搜索等查询型表单使用。
+ */
+document.addEventListener('submit', (event) => {
+  if (event.defaultPrevented) return
+  const form = event.target
+  if (!(form instanceof HTMLFormElement)) return
+  if (!form.matches('form[data-pjax]')) return
+  if (form.matches('[data-no-swup], [data-not-pjax]')) return
+  const target = (form.getAttribute('target') || '').toLowerCase()
+  if (target && target !== '_self') return
+  const method = (form.getAttribute('method') || 'get').toUpperCase()
+  if (method !== 'GET') return
+  const url = new URL(form.getAttribute('action') || window.location.href, window.location.href)
+  if (url.origin !== window.location.origin) return
+  const params = new URLSearchParams()
+  new FormData(form).forEach((value, key) => {
+    if (typeof value === 'string') params.append(key, value)
+  })
+  url.search = params.toString()
+  event.preventDefault()
+  swup.navigate(url.toString())
+})
+
 /* 导航开始：等价于 pjax:send */
 swup.hooks.on('visit:start', () => {
   log('visit:start')
