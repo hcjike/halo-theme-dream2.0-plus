@@ -148,24 +148,26 @@
                               th:dir="${currentLang.dir}"
                               th:text="${#strings.startsWith(currentLang.locale, 'zh') ? (#strings.contains(#strings.toUpperCase(currentLang.locale), 'HANT') or #strings.contains(#strings.toUpperCase(currentLang.locale), 'TW') or #strings.contains(#strings.toUpperCase(currentLang.locale), 'HK') or #strings.contains(#strings.toUpperCase(currentLang.locale), 'MO') ? '繁' : '中') : (#strings.startsWith(currentLang.locale, 'ja') ? '日' : (#strings.startsWith(currentLang.locale, 'ko') ? '한' : #strings.toUpperCase(#strings.substring(currentLang.locale, 0, 2))))}">中</span>
                     </button>
-                    <ul class="navbar-lang-menu" role="list" th:aria-label="#{common.navbar.language.title}">
-                        <li th:each="lang : ${langs}">
-                            <a class="navbar-lang-item"
-                               th:classappend="${lang.current ? 'current' : ''}"
-                               th:href="${lang.url}"
-                               th:hreflang="${lang.locale}"
-                               th:lang="${lang.locale}"
-                               th:dir="${lang.dir}"
-                               th:title="${lang.nativeLabel}"
-                               th:aria-current="${lang.current ? 'page' : null}"
-                               data-not-pjax data-no-swup data-multilingual-ignore>
-                                <span class="navbar-lang-item-name" th:text="${lang.nativeLabel}">English</span>
-                                <svg class="navbar-lang-check" th:if="${lang.current}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-                                    <path d="M5 12.5l4.5 4.5L19 7.5"/>
-                                </svg>
-                            </a>
-                        </li>
-                    </ul>
+                    <div class="navbar-lang-dropdown">
+                        <ul class="navbar-lang-menu" role="list" th:aria-label="#{common.navbar.language.title}">
+                            <li th:each="lang : ${langs}">
+                                <a class="navbar-lang-item"
+                                   th:classappend="${lang.current ? 'current' : ''}"
+                                   th:href="${lang.url}"
+                                   th:hreflang="${lang.locale}"
+                                   th:lang="${lang.locale}"
+                                   th:dir="${lang.dir}"
+                                   th:title="${lang.nativeLabel}"
+                                   th:aria-current="${lang.current ? 'page' : null}"
+                                   data-not-pjax data-no-swup data-multilingual-ignore>
+                                    <span class="navbar-lang-item-name" th:text="${lang.nativeLabel}">English</span>
+                                    <svg class="navbar-lang-check" th:if="${lang.current}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                        <path d="M5 12.5l4.5 4.5L19 7.5"/>
+                                    </svg>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
                 </div>
             </th:block>
             <a data-not-pjax th:if="${theme.config.basic_style.show_console == 'console'}" class="navbar-console"

@@ -1067,6 +1067,7 @@ table td, table th {
         }
 
         &-menu {
+          width: max-content;
           min-width: 90px;
           max-width: 200px;
           text-align: center;
@@ -1075,14 +1076,15 @@ table td, table th {
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 34px;
+            height: auto;
+            min-height: 34px;
             margin-right: 0;
-            line-height: 34px;
+            line-height: 1.35;
             color: var(--main);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            padding: 0 15px;
+            white-space: normal;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+            padding: 5px 15px;
             transition: color 0.35s, background 0.35s;
 
             &::after {
@@ -1118,7 +1120,8 @@ table td, table th {
 
       .item-sub-li {
         position: relative;
-        height: 34px;
+        height: auto;
+        min-height: 34px;
 
         &:hover {
           .item-sub {
@@ -1134,9 +1137,10 @@ table td, table th {
         z-index: 10;
         transform-origin: top;
         opacity: 0;
-        position: relative;
+        position: absolute;
+        top: 0;
         left: 100%;
-        top: -34px;
+        width: 100%;
         padding-left: 7px;
         box-shadow: 7px 3px 8px 0px rgba(0, 0, 0, 0.15);
         border-radius: 0 var(--radius-inner) var(--radius-inner) 0;
@@ -4767,6 +4771,12 @@ header.navbar + section.section,
     .navbar-lang {
       margin-inline-start: 4px;
 
+      &::after {
+        left: auto;
+        right: 0;
+        transform: none;
+      }
+
       .navbar-lang-toggle {
         width: 26px;
         height: 26px;
@@ -4777,8 +4787,21 @@ header.navbar + section.section,
         -webkit-text-stroke-width: 1.5px;
       }
 
-      .navbar-lang-menu {
-        top: 36px;
+      .navbar-lang-dropdown {
+        top: 48px;
+        left: auto;
+        right: 0;
+        transform: translateX(0) perspective(600px) rotateX(-45deg);
+
+        &::before {
+          left: auto;
+          right: 0;
+          transform: translateX(-40%);
+        }
+      }
+
+      &.active .navbar-lang-dropdown {
+        transform: translateX(0) perspective(600px) rotateX(0);
       }
     }
 
@@ -6359,6 +6382,8 @@ text-diagram[data-type="mermaid"] {
 //语言切换器
 .navbar-lang {
   position: relative;
+  display: flex;
+  align-items: center;
   margin-inline-start: 8px;
   flex-shrink: 0;
 
@@ -6366,10 +6391,11 @@ text-diagram[data-type="mermaid"] {
     content: "";
     position: absolute;
     top: 100%;
-    inset-inline-end: 0;
+    left: 50%;
+    transform: translateX(-50%);
     z-index: 9;
     width: 260px;
-    height: 12px;
+    height: 24px;
     display: none;
   }
 
@@ -6437,25 +6463,21 @@ text-diagram[data-type="mermaid"] {
       border-color: var(--theme);
     }
 
-    .navbar-lang-menu {
+    .navbar-lang-dropdown {
       visibility: visible;
       opacity: 1;
-      transform: perspective(600px) rotateX(0);
+      transform: translateX(-50%) perspective(600px) rotateX(0);
     }
   }
 
-  &-menu {
+  &-dropdown {
     position: absolute;
-    top: 44px;
-    inset-inline-end: 0;
+    top: 52px;
+    left: 50%;
     z-index: 10;
+    width: max-content;
     min-width: 150px;
     max-width: 240px;
-    max-height: 70vh;
-    margin: 0;
-    padding: 10px 0;
-    list-style: none;
-    overflow-y: auto;
     visibility: hidden;
     opacity: 0;
     background: var(--bg-d);
@@ -6463,8 +6485,31 @@ text-diagram[data-type="mermaid"] {
     border-radius: 0 0 var(--radius-inner) var(--radius-inner);
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.15);
     transform-origin: top;
-    transform: perspective(600px) rotateX(-45deg);
+    transform: translateX(-50%) perspective(600px) rotateX(-45deg);
     transition: opacity 0.35s, visibility 0.35s, transform 0.35s;
+
+    &::before {
+      content: "";
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 7px solid transparent;
+      border-right: 7px solid transparent;
+      border-bottom: 7px solid var(--theme);
+    }
+  }
+
+  &-menu {
+    width: 100%;
+    max-height: 70vh;
+    margin: 0;
+    padding: 10px 0;
+    list-style: none;
+    overflow-y: auto;
+    border-radius: 0 0 var(--radius-inner) var(--radius-inner);
 
     .navbar-lang-item {
       padding: 8px 14px;
