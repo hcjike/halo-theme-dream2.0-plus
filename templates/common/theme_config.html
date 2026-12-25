@@ -145,6 +145,10 @@
     DreamConfig["shiki_enable"] = [[${pluginFinder.available('shiki')}]];
     DreamConfig["gray_mode_time_list"] = gray_mode_time_list;
     DreamConfig["pjax_state"] = [[${theme.config.enhance.enable_pjax == 'swup' or theme.config.enhance.enable_pjax == 'pjax' or theme.config.enhance.enable_pjax == true}]];
+    /** 多语言：当前内容语言标签与路径标识，未安装或未启用多语言插件时为空 */
+    DreamConfig["current_language"] = [[${(theme.config.basic_info.enable_multilingual != false and multilingualFinder != null and multilingualFinder.current() != null) ? multilingualFinder.current().locale : ((theme.config.basic_info.enable_multilingual != false and multilingualFinder != null and multilingualFinder.defaultLanguage() != null) ? multilingualFinder.defaultLanguage().locale : '')}]];
+    DreamConfig["language_slug"] = [[${(theme.config.basic_info.enable_multilingual != false and multilingualFinder != null and multilingualFinder.current() != null) ? multilingualFinder.current().slug : ((theme.config.basic_info.enable_multilingual != false and multilingualFinder != null and multilingualFinder.defaultLanguage() != null) ? multilingualFinder.defaultLanguage().slug : '')}]];
+    DreamConfig["multilingual_enabled"] = [[${theme.config.basic_info.enable_multilingual != false and multilingualFinder != null and multilingualFinder.enabled()}]];
     DreamConfig["pjax_animation_style"] = [[${theme.config.enhance.pjax_config.animation_style}]];
     /** 配置分享方式 */
     DreamConfig["post_share_sites"] = [[${theme.config.post.custom_post_share}]];

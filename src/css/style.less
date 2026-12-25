@@ -4764,6 +4764,24 @@ header.navbar + section.section,
       display: none;
     }
 
+    .navbar-lang {
+      margin-inline-start: 4px;
+
+      .navbar-lang-toggle {
+        width: 26px;
+        height: 26px;
+      }
+
+      .navbar-lang-badge {
+        font-size: 13px;
+        -webkit-text-stroke-width: 1.5px;
+      }
+
+      .navbar-lang-menu {
+        top: 36px;
+      }
+    }
+
     .navbar-console {
       width: 23px;
       height: 23px;
@@ -4847,6 +4865,10 @@ header.navbar + section.section,
     }
 
     .navbar-logon {
+      display: none !important;
+    }
+
+    .navbar-lang {
       display: none !important;
     }
 
@@ -6331,6 +6353,180 @@ text-diagram[data-type="mermaid"] {
 #dream-search-result {
   .search-page:last-child {
     margin-bottom: 0 !important;
+  }
+}
+
+//语言切换器
+.navbar-lang {
+  position: relative;
+  margin-inline-start: 8px;
+  flex-shrink: 0;
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    inset-inline-end: 0;
+    z-index: 9;
+    width: 260px;
+    height: 12px;
+    display: none;
+  }
+
+  &.active::after {
+    display: block;
+  }
+
+  &-toggle {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    color: var(--main);
+    background-color: var(--bg-a);
+    border: 1px solid transparent;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: color 0.35s, background-color 0.35s, border-color 0.35s;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--theme);
+      background-color: var(--light-a);
+      border-color: var(--theme);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--theme);
+      outline-offset: 2px;
+    }
+  }
+
+  &-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    color: var(--theme);
+    pointer-events: none;
+  }
+
+  &-badge {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    -webkit-text-stroke: 2px var(--light-a);
+    paint-order: stroke fill;
+  }
+
+  &.active {
+    .navbar-lang-toggle {
+      color: var(--theme);
+      background-color: var(--light-a);
+      border-color: var(--theme);
+    }
+
+    .navbar-lang-menu {
+      visibility: visible;
+      opacity: 1;
+      transform: perspective(600px) rotateX(0);
+    }
+  }
+
+  &-menu {
+    position: absolute;
+    top: 44px;
+    inset-inline-end: 0;
+    z-index: 10;
+    min-width: 150px;
+    max-width: 240px;
+    max-height: 70vh;
+    margin: 0;
+    padding: 10px 0;
+    list-style: none;
+    overflow-y: auto;
+    visibility: hidden;
+    opacity: 0;
+    background: var(--bg-d);
+    border-top: 3px solid var(--theme);
+    border-radius: 0 0 var(--radius-inner) var(--radius-inner);
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.15);
+    transform-origin: top;
+    transform: perspective(600px) rotateX(-45deg);
+    transition: opacity 0.35s, visibility 0.35s, transform 0.35s;
+
+    .navbar-lang-item {
+      padding: 8px 14px;
+    }
+  }
+
+  &-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    color: var(--title);
+    font-size: 14px;
+    line-height: 1.4;
+    white-space: nowrap;
+    transition: color 0.2s, background 0.2s;
+
+    .navbar-lang-check {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      color: var(--theme);
+    }
+
+    &:hover,
+    &:focus-visible {
+      color: var(--theme);
+      background: var(--bg-a);
+    }
+
+    &.current {
+      color: var(--theme);
+      font-weight: 500;
+    }
+  }
+}
+
+//移动端抽屉语言菜单
+.navbar-slideout-lang {
+  .panel {
+    > span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+
+      > i {
+        color: var(--main);
+        font-size: 1.1rem;
+      }
+    }
+  }
+
+  .navbar-lang-item {
+    > i {
+      color: var(--theme);
+      font-size: 16px;
+    }
+
+    &:hover,
+    &.current {
+      color: var(--theme);
+    }
   }
 }
 

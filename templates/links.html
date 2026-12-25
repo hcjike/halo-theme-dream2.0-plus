@@ -159,7 +159,8 @@
                             <i class="ri-link"></i>
                             <span>[[#{page.links.apply.title}]]</span>
                         </h3>
-                        <form id="link-application-form" method="post" th:action="@{/links/apply/submit}">
+                        <form id="link-application-form" method="post"
+                              th:action="${theme.config.basic_info.enable_multilingual != false and multilingualFinder != null ? multilingualFinder.localizeUrl('/links/apply/submit') : '/links/apply/submit'}">
                             <div class="link-apply-grid">
                                 <div class="link-apply-item">
                                     <label for="link-url">

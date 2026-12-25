@@ -279,6 +279,7 @@ const runContentScripts = () => {
 let pendingContainerClass = null
 let pendingMetas = []
 let pendingCanonical = null
+let pendingAlternates = []
 let pendingInlineStyles = []
 let pendingScripts = []
 
@@ -310,18 +311,22 @@ const syncContainerClass = () => {
   })
 }
 
-/* 页面级 meta / canonical：title 由 Swup 自己同步，这里只换剩下这几项 */
+/* 页面级 meta / canonical / 多语言 hreflang：title 由 Swup 自己同步，这里只换剩下这几项 */
 const syncPageHead = () => {
-  if (pendingMetas.length === 0 && !pendingCanonical) return
-  document.head.querySelectorAll('meta[name], meta[property], link[rel="canonical"]').forEach(function (el) {
+  if (pendingMetas.length === 0 && !pendingCanonical && pendingAlternates.length === 0) return
+  document.head.querySelectorAll('meta[name], meta[property], link[rel="canonical"], link[hreflang]').forEach(function (el) {
     el.remove()
   })
   pendingMetas.forEach(function (meta) {
     document.head.appendChild(meta)
   })
   if (pendingCanonical) document.head.appendChild(pendingCanonical)
+  pendingAlternates.forEach(function (link) {
+    document.head.appendChild(link)
+  })
   pendingMetas = []
   pendingCanonical = null
+  pendingAlternates = []
 }
 
 /*
@@ -437,7 +442,7 @@ const swup = new Swup({
    */
   ignoreVisit: (url, {el} = {}) => {
     if (!el) return false
-    if (el.closest('[data-no-swup], a[data-not-pjax], a[target="_blank"]')) return true
+    if (el.closest('[data-no-swup], a[data-not-pjax], a[target="_blank"], a[hreflang], a[data-multilingual-ignore]')) return true
     /* 下载链接交给浏览器：交给 Swup 会白取一次二进制内容再退回整页跳转 */
     if (el.hasAttribute('download')) return true
     const href = (el.getAttribute('href') || '').trim()
@@ -505,6 +510,10 @@ swup.hooks.before('content:replace', (visit) => {
   })
   const canonical = doc.head.querySelector('link[rel="canonical"]')
   pendingCanonical = canonical ? canonical.cloneNode(true) : null
+  pendingAlternates = Array.from(doc.head.querySelectorAll('link[hreflang]'), function (el) {
+    return el.cloneNode(true)
+  })
+  window.syncLanguageSwitcher && window.syncLanguageSwitcher(doc)
 
   const assets = collectPageAssets(doc)
   /* 样式直接插入 head 就开始下载；脚本先 preload，执行留到内容就位之后 */

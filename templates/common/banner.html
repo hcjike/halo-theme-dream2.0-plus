@@ -1,5 +1,7 @@
 <div xmlns:th="https://www.thymeleaf.org"
      th:fragment="banner"
+     th:with="langSlug=${theme.config.basic_info.enable_multilingual != false and multilingualFinder != null and multilingualFinder.current() != null ? multilingualFinder.current().slug : ''}"
+     th:attr="data-home-path=${#strings.isEmpty(langSlug) ? '/' : '/' + langSlug}"
      th:class="'banner' + (${theme.config.basic_style.banner_hide_mask} ? ' hide-mask' : '') + (${isFirstIndex == true} ? '' : ' hidden')"
      th:classappend="${theme.config.basic_style.banner_full_screen} ? 'header-fixed-full' : ''">
     <!--
@@ -17,7 +19,19 @@
          * 服务端按 isFirstIndex 预判了首屏状态，这里再用真实路径校正一次（两个方向都校正），
          * 保证在首帧之前就是最终态；运行时机就是 banner 解析到这里，早于任何绘制与 common.js。
          */
-        banner.classList.toggle('hidden', location.pathname !== '/')
+        var normalizePath = function (path) {
+          return (path || '').replace(/\/+$/, '') || '/'
+        }
+        var homePaths = Array.prototype.map.call(
+          document.querySelectorAll('.navbar-lang-paths [data-language-home]'),
+          function (el) {
+            return normalizePath(el.getAttribute('data-language-home'))
+          }
+        )
+        if (homePaths.length === 0) {
+          homePaths.push(normalizePath(banner.getAttribute('data-home-path') || '/'))
+        }
+        banner.classList.toggle('hidden', homePaths.indexOf(normalizePath(location.pathname)) === -1)
         // 等待首帧渲染完成后恢复 transition
         requestAnimationFrame(function () {
           requestAnimationFrame(function () {
