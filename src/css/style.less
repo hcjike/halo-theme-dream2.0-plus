@@ -946,6 +946,15 @@ table td, table th {
       align-items: center;
     }
 
+    /* 右侧功能区固定宽度不参与收缩，菜单过长时由导航自己横向滚动 */
+    .navbar-search,
+    .navbar-searchicon,
+    .navbar-lang,
+    .navbar-console,
+    .navbar-logon {
+      flex-shrink: 0;
+    }
+
     .navbar-item {
       display: flex;
       align-items: center;
@@ -960,9 +969,23 @@ table td, table th {
     .navbar-nav {
       display: flex;
       align-items: center;
+      /* 菜单超出可用宽度时收缩自身并横向滚动，避免右侧搜索框与语言切换被挤出版面 */
+      flex: 0 1 auto;
+      min-width: 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+
+      &::-webkit-scrollbar {
+        display: none;
+      }
 
       &.menu-center {
         justify-content: center;
+        /* 居中态溢出时从起始项开始显示，滚动后仍可看到最左侧菜单 */
+        justify-content: safe center;
         flex: 1;
       }
 
@@ -1067,6 +1090,8 @@ table td, table th {
         }
 
         &-menu {
+          /* 导航是横向滚动容器，下拉菜单改用视口定位，避免被滚动容器裁切 */
+          position: fixed;
           width: max-content;
           min-width: 90px;
           max-width: 200px;

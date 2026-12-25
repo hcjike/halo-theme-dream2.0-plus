@@ -486,8 +486,26 @@ const commonContext = {
     bindDocumentOnce('initDropMenu', () => {
       /* 下拉框 top 依赖元素自身高度，节点会被重建，改为每次交互前计算 */
       const place = ($item) => {
-        $item.find('.item-dropdown-menu').css('top', $item.attr('placement') || $item.height() || 0)
+        const $menu = $item.find('.item-dropdown-menu')
+        if ($item.closest('.navbar-above .navbar-nav').length) {
+          /* 导航菜单是可横向滚动的，下拉菜单按其视口位置定位，避免被滚动容器裁切 */
+          const rect = $item[0].getBoundingClientRect()
+          $menu.css({
+            top: rect.top + (parseFloat($item.attr('placement')) || rect.height),
+            left: rect.left + rect.width / 2
+          })
+          return
+        }
+        $menu.css('top', $item.attr('placement') || $item.height() || 0)
       }
+      /* 横向滚动导航时让已展开的下拉菜单跟随触发项 */
+      document.addEventListener('scroll', (e) => {
+        const nav = e.target
+        if (!(nav instanceof Element) || !nav.matches('.navbar-above .navbar-nav')) return
+        $(nav).find('.item-dropdown.active').each(function () {
+          place($(this))
+        })
+      }, true)
       $(document).on('mouseenter', '.item-dropdown', function () {
         if (($(this).attr('trigger') || 'click') !== 'hover') return
         place($(this))
