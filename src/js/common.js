@@ -69,6 +69,38 @@ const bindDocumentOnce = (key, handler) => {
   handler()
 }
 
+/* 判定是否为站点首页：开启多语言后，各语言首页都会带语言前缀，如 /ja、/zh-hant 或 /en */
+const isHomePath = (pathname = location.pathname) => {
+  const normalize = (path) => (path || '').replace(/\/+$/, '') || '/'
+  const current = normalize(pathname)
+  const homePaths = Array.from(document.querySelectorAll('.navbar-lang-paths [data-language-home]'))
+    .map((el) => normalize(el.getAttribute('data-language-home')))
+  if (homePaths.length > 0) return homePaths.indexOf(current) !== -1
+  if (current === '/') return true
+  const slug = typeof DreamConfig !== 'undefined' && DreamConfig.language_slug ? String(DreamConfig.language_slug) : ''
+  return slug !== '' && current === '/' + slug
+}
+
+/*
+ * pjax/swup 只替换正文列，导航与抽屉里的语言切换链接仍是首屏页面的地址。
+ * 换页后用新页面文档里的切换器节点替换，保证切换目标始终对应当前页面而不是首屏页面。
+ */
+window.syncLanguageSwitcher = function (doc) {
+  if (!doc) return
+  const selectors = ['.navbar-lang', '.navbar-slideout-lang']
+  selectors.forEach((selector) => {
+    const current = document.querySelector(selector)
+    if (!current) return
+    const next = doc.querySelector(selector)
+    if (!next) {
+      /* 新页面不提供语言切换器时先隐藏，避免继续指向上一页的地址 */
+      current.style.display = 'none'
+      return
+    }
+    current.replaceWith(document.importNode(next, true))
+  })
+}
+
 /* 特效脚本每次执行都会起一条内部动画循环，只允许跑一次 */
 let effectsInited = false
 
@@ -201,7 +233,7 @@ const commonContext = {
     window.tocPjax && window.tocPjax()
     let hideToc = $('.widget.toc .card-content ul').length === 0
     let hideNotice = (DreamConfig.notice_show_mode === 'toc' && !hideToc)
-      || (DreamConfig.notice_show_mode === 'index' && pathname !== '/')
+      || (DreamConfig.notice_show_mode === 'index' && !isHomePath(pathname))
     if (hideToc) {
       $('.widget.toc,.action-toc').addClass('is-hidden-all')
     } else {
@@ -454,8 +486,26 @@ const commonContext = {
     bindDocumentOnce('initDropMenu', () => {
       /* 下拉框 top 依赖元素自身高度，节点会被重建，改为每次交互前计算 */
       const place = ($item) => {
-        $item.find('.item-dropdown-menu').css('top', $item.attr('placement') || $item.height() || 0)
+        const $menu = $item.find('.item-dropdown-menu')
+        if ($item.closest('.navbar-above .navbar-nav').length) {
+          /* 导航菜单是可横向滚动的，下拉菜单按其视口位置定位，避免被滚动容器裁切 */
+          const rect = $item[0].getBoundingClientRect()
+          $menu.css({
+            top: rect.top + (parseFloat($item.attr('placement')) || rect.height),
+            left: rect.left + rect.width / 2
+          })
+          return
+        }
+        $menu.css('top', $item.attr('placement') || $item.height() || 0)
       }
+      /* 横向滚动导航时让已展开的下拉菜单跟随触发项 */
+      document.addEventListener('scroll', (e) => {
+        const nav = e.target
+        if (!(nav instanceof Element) || !nav.matches('.navbar-above .navbar-nav')) return
+        $(nav).find('.item-dropdown.active').each(function () {
+          place($(this))
+        })
+      }, true)
       $(document).on('mouseenter', '.item-dropdown', function () {
         if (($(this).attr('trigger') || 'click') !== 'hover') return
         place($(this))
@@ -497,6 +547,55 @@ const commonContext = {
         e.stopPropagation()
         $(this).toggleClass('active')
         $(document).one('click', () => $(this).removeClass('active'))
+      })
+    })
+  },
+  /* 语言切换器：桌面端悬停展开，触屏与键盘点击展开，点击外部或按 Esc 收起 */
+  initLangSwitcher() {
+    bindDocumentOnce('initLangSwitcher', () => {
+      const canHover = () => !window.matchMedia || window.matchMedia('(hover: hover)').matches
+      const setActive = ($lang, active) => {
+        $lang.toggleClass('active', active)
+        $lang.find('.navbar-lang-toggle').attr('aria-expanded', active ? 'true' : 'false')
+      }
+      const closeAll = () => {
+        $('.navbar-lang').each(function () {
+          setActive($(this), false)
+        })
+      }
+      $(document).on('mouseenter', '.navbar-lang', function () {
+        if (!canHover()) return
+        setActive($(this), true)
+      })
+      $(document).on('mouseleave', '.navbar-lang', function () {
+        if (!canHover()) return
+        setActive($(this), false)
+      })
+      $(document).on('click', '.navbar-lang-toggle', function (e) {
+        e.stopPropagation()
+        const $lang = $(this).closest('.navbar-lang')
+        /* 鼠标点击时保持展开；键盘回车与触屏点击切换展开状态 */
+        if (canHover() && e.detail !== 0) {
+          setActive($lang, true)
+          return
+        }
+        setActive($lang, !$lang.hasClass('active'))
+      })
+      $(document).on('click', (e) => {
+        if ($(e.target).closest('.navbar-lang').length) return
+        closeAll()
+      })
+      $(document).on('keydown', (e) => {
+        if (e.key === 'Escape') closeAll()
+      })
+      $(document).on('click', '.navbar-lang-menu a', function () {
+        setActive($(this).closest('.navbar-lang'), false)
+      })
+      $(document).on('focusout', '.navbar-lang', function () {
+        const lang = this
+        setTimeout(() => {
+          if (!lang.contains(document.activeElement)) setActive($(lang), false)
+        }, 0)
       })
     })
   },
@@ -1340,7 +1439,7 @@ const commonContext = {
   },
   /* 控制是否显示Banner（section顶部内边距由CSS兄弟选择器根据hidden状态处理） */
   showBanner(pathname = location.pathname) {
-    const isHome = pathname === '/'
+    const isHome = isHomePath(pathname)
     document.querySelectorAll('.banner').forEach(el => {
       el.classList.toggle('hidden', !isHome)
     })
@@ -1431,7 +1530,7 @@ let timeLifeHour = -1
 
   /* 首帧之后：只做事件绑定与播放，晚一帧无感，不占用首屏绘制 */
   const AFTER_PAINT = [
-    'searchDialog', 'initDropMenu', 'initLogonMenu', 'drawerMobile', 'back2Top',
+    'searchDialog', 'initDropMenu', 'initLogonMenu', 'initLangSwitcher', 'drawerMobile', 'back2Top',
     'maskClose', 'sideMenuMobile', 'initEvent', 'offscreenTip', 'closeFancybox',
     'initSecurityLink', 'initGrayMode', 'playBannerVideo',
   ]

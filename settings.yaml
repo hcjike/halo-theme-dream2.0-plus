@@ -33,15 +33,6 @@ spec:
           label: 拷贝说明
           placeholder: 请输入说明内容
           help: '当用户拷贝文本时，自动将该文本内容追加到最后面。'
-        - $formkit: attachment
-          name: night_logo
-          aspectRatio: 8/3
-          width: 160px
-          accepts:
-            - "image/*"
-          label: '黑暗模式 Logo'
-          placeholder: '请输入/选择 Logo 路径'
-          help: '在黑暗模式时显示的 Logo，放空默认为网站 Logo。'
         - $formkit: select
           name: global_time_format
           label: 全局时间显示格式
@@ -63,6 +54,13 @@ spec:
               value: 'yyyy年MM月dd日'
             - label: yyyy年MM月dd日 HH时mm分
               value: 'yyyy年MM月dd日 HH时mm分'
+        - $formkit: switch
+          onValue: true
+          offValue: false
+          name: enable_multilingual
+          label: 启用多语言
+          value: true
+          help: '开启后启用主题的多语言功能，包括语言切换器、多语言搜索与链接本地化。需要先安装并启用 Halo 多语言插件 plugin-multilingual，未安装插件时此设置不生效。'
         - $formkit: array
           name: footer_layout
           validation: required
@@ -106,6 +104,7 @@ spec:
           children:
             - $formkit: text
               name: line_name
+              translationIdentity: true
               label: 标识名称
               validation: required
               help: 用于显示当前布局的标识名称。
@@ -1954,6 +1953,7 @@ spec:
               children:
                 - $formkit: text
                   name: time_span
+                  translationIdentity: true
                   label: 时间段
                   value: ""
                   placeholder: '请输入时间段，使用“|”分割开始和结束时间或输入单日日期'

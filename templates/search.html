@@ -24,6 +24,7 @@
                     var searchResultLimit = $('#halo-search-form-limit').val()
                     var timeFormat = [[${theme.config.basic_info.global_time_format}]]
                     var updateMessage = [[#{page.search.update}]]
+                    var searchLanguage = (typeof DreamConfig !== 'undefined' && DreamConfig.current_language) ? DreamConfig.current_language : ''
                     searchForm.addEventListener('submit', function (event) {
                       event.preventDefault()
                       findResult(searchInput.value)
@@ -51,7 +52,7 @@
                         return
                       }
                       Utils.request({
-                        url: '/apis/api.halo.run/v1alpha1/indices/-/search',
+                        url: '/apis/api.halo.run/v1alpha1/indices/-/search' + (searchLanguage ? '?language=' + encodeURIComponent(searchLanguage) : ''),
                         returnRaw: true,
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
@@ -111,7 +112,8 @@
                     }
                   })
                 </script>
-                <form id="dream-search-form" class="search-form-inner" method="get" action="/search" role="search">
+                <form id="dream-search-form" class="search-form-inner" method="get"
+                      th:action="${theme.config.basic_info.enable_multilingual != false and multilingualFinder != null ? multilingualFinder.localizeUrl('/search') : '/search'}" role="search">
                     <input id="halo-search-form-limit" type="hidden" name="limit"
                            th:value="${theme.config.page_config.search.search_limit}">
                     <input

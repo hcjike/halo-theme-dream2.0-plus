@@ -7,7 +7,7 @@
                 <th:block th:unless="${#strings.isEmpty(site.logo)}">
                     <img class="logo-img" th:src="${site.logo}" th:alt="${site.title}" height="28" width="auto">
                     <img class="logo-img-dark"
-                         th:src="${#strings.defaultString(theme.config.basic_info.night_logo, site.logo)}"
+                         th:src="${#strings.defaultString(site.darkLogo, site.logo)}"
                          th:alt="${site.title}" height="28" width="auto">
                 </th:block>
             </a>
@@ -103,7 +103,8 @@
                    class="submit" th:aria-label="#{common.navbar.search.button}" th:title="#{common.navbar.search.button}"
                    style="border-radius: 17px;display: flex;align-items: center;justify-content: center;"><i
                         class="ri-search-line"></i></a>
-                <form data-pjax class="navbar-search" method="get" action="/search"
+                <form data-pjax class="navbar-search" method="get"
+                      th:action="${theme.config.basic_info.enable_multilingual != false and multilingualFinder != null ? multilingualFinder.localizeUrl('/search') : '/search'}"
                       th:if="${theme.config.page_config.search.search_style == 'box'}">
                     <input id="box-search-content-input" autocomplete="off" th:placeholder="#{common.navbar.search.placeholder}" name="keyword"
                            value="" class="input" type="text"/>
@@ -128,6 +129,47 @@
             <a th:if="${theme.config.page_config.search.search_style == 'form' || theme.config.page_config.search.search_style == 'box'}"
                target="_self" href="/search" class="submit navbar-searchicon" th:aria-label="#{common.navbar.search.button}" th:title="#{common.navbar.search.button}"><i
                     class="ri-search-line"></i></a>
+            <th:block th:if="${theme.config.basic_info.enable_multilingual != false and multilingualFinder != null and multilingualFinder.enabled() and !multilingualFinder.builtInSwitcherEnabled()}"
+                      th:with="langs=${multilingualFinder.languages()}, currentLang=${multilingualFinder.current() != null ? multilingualFinder.current() : multilingualFinder.defaultLanguage()}">
+                <div class="navbar-lang" th:if="${currentLang != null}">
+                    <button type="button" class="navbar-lang-toggle"
+                            th:aria-label="#{common.navbar.language.title}"
+                            th:title="${currentLang.nativeLabel}"
+                            aria-haspopup="true"
+                            aria-expanded="false">
+                        <svg class="navbar-lang-bg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.28" stroke-linecap="round" aria-hidden="true" focusable="false">
+                            <circle cx="12" cy="12" r="11"/>
+                            <ellipse cx="12" cy="12" rx="5" ry="11"/>
+                            <path d="M1 12h22"/>
+                            <path d="M2.8 6h18.4M2.8 18h18.4"/>
+                        </svg>
+                        <span class="navbar-lang-badge"
+                              th:lang="${currentLang.locale}"
+                              th:dir="${currentLang.dir}"
+                              th:text="${#strings.startsWith(currentLang.locale, 'zh') ? (#strings.contains(#strings.toUpperCase(currentLang.locale), 'HANT') or #strings.contains(#strings.toUpperCase(currentLang.locale), 'TW') or #strings.contains(#strings.toUpperCase(currentLang.locale), 'HK') or #strings.contains(#strings.toUpperCase(currentLang.locale), 'MO') ? '繁' : '中') : (#strings.startsWith(currentLang.locale, 'ja') ? '日' : (#strings.startsWith(currentLang.locale, 'ko') ? '한' : #strings.toUpperCase(#strings.substring(currentLang.locale, 0, 2))))}">中</span>
+                    </button>
+                    <div class="navbar-lang-dropdown">
+                        <ul class="navbar-lang-menu" role="list" th:aria-label="#{common.navbar.language.title}">
+                            <li th:each="lang : ${langs}">
+                                <a class="navbar-lang-item"
+                                   th:classappend="${lang.current ? 'current' : ''}"
+                                   th:href="${lang.url}"
+                                   th:hreflang="${lang.locale}"
+                                   th:lang="${lang.locale}"
+                                   th:dir="${lang.dir}"
+                                   th:title="${lang.nativeLabel}"
+                                   th:aria-current="${lang.current ? 'page' : null}"
+                                   data-not-pjax data-no-swup data-multilingual-ignore>
+                                    <span class="navbar-lang-item-name" th:text="${lang.nativeLabel}">English</span>
+                                    <svg class="navbar-lang-check" th:if="${lang.current}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                        <path d="M5 12.5l4.5 4.5L19 7.5"/>
+                                    </svg>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </th:block>
             <a data-not-pjax th:if="${theme.config.basic_style.show_console == 'console'}" class="navbar-console"
                th:href="${!#strings.isEmpty(logonUserName) ? theme.config.basic_style.console.console_logon_url : theme.config.basic_style.console.console_url}"
                th:target="${!#strings.isEmpty(logonUserName) ? theme.config.basic_style.console.console_logon_target : theme.config.basic_style.console.console_target}"
@@ -273,6 +315,32 @@
                         <i class="ri-edit-circle-line"></i>
                         <span>[(${finalMessage})]</span>
                     </div>
+                </li>
+            </ul>
+            <ul class="navbar-slideout-menu navbar-slideout-lang"
+                th:if="${theme.config.basic_info.enable_multilingual != false and multilingualFinder != null and multilingualFinder.enabled() and !multilingualFinder.builtInSwitcherEnabled()}"
+                th:with="langs=${multilingualFinder.languages()}">
+                <li>
+                    <div class="link panel">
+                        <span><i class="ri-translate-2"></i> [[#{common.navbar.language.name}]]</span>
+                        <i class="ri-arrow-right-s-line"></i>
+                    </div>
+                    <ul class="slides panel-body" role="list" th:aria-label="#{common.navbar.language.title}">
+                        <li th:each="lang : ${langs}">
+                            <a class="link navbar-lang-item"
+                               th:classappend="${lang.current ? 'current' : ''}"
+                               th:href="${lang.url}"
+                               th:hreflang="${lang.locale}"
+                               th:lang="${lang.locale}"
+                               th:dir="${lang.dir}"
+                               th:title="${lang.nativeLabel}"
+                               th:aria-current="${lang.current ? 'page' : null}"
+                               data-not-pjax data-no-swup data-multilingual-ignore>
+                                <span th:text="${lang.nativeLabel}">English</span>
+                                <i class="ri-check-line" th:if="${lang.current}"></i>
+                            </a>
+                        </li>
+                    </ul>
                 </li>
             </ul>
             <ul class="navbar-slideout-menu not-toc">
@@ -458,4 +526,11 @@
     </div>
 
     <div class="navbar-mask"></div>
+    <!-- 各语言首页路径，供前端识别目标语言首页，不依赖具体语言前缀 -->
+    <div class="navbar-lang-paths" hidden
+         th:if="${theme.config.basic_info.enable_multilingual != false and multilingualFinder != null and multilingualFinder.enabled()}"
+         th:aria-hidden="true">
+        <span th:each="lang : ${multilingualFinder.languages()}"
+              th:attr="data-language-home=${#strings.isEmpty(lang.slug) ? '/' : '/' + lang.slug}"></span>
+    </div>
 </header>

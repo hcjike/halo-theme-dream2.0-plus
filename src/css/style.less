@@ -946,6 +946,15 @@ table td, table th {
       align-items: center;
     }
 
+    /* 右侧功能区固定宽度不参与收缩，菜单过长时由导航自己横向滚动 */
+    .navbar-search,
+    .navbar-searchicon,
+    .navbar-lang,
+    .navbar-console,
+    .navbar-logon {
+      flex-shrink: 0;
+    }
+
     .navbar-item {
       display: flex;
       align-items: center;
@@ -960,9 +969,23 @@ table td, table th {
     .navbar-nav {
       display: flex;
       align-items: center;
+      /* 菜单超出可用宽度时收缩自身并横向滚动，避免右侧搜索框与语言切换被挤出版面 */
+      flex: 0 1 auto;
+      min-width: 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+
+      &::-webkit-scrollbar {
+        display: none;
+      }
 
       &.menu-center {
         justify-content: center;
+        /* 居中态溢出时从起始项开始显示，滚动后仍可看到最左侧菜单 */
+        justify-content: safe center;
         flex: 1;
       }
 
@@ -1067,6 +1090,9 @@ table td, table th {
         }
 
         &-menu {
+          /* 导航是横向滚动容器，下拉菜单改用视口定位，避免被滚动容器裁切 */
+          position: fixed;
+          width: max-content;
           min-width: 90px;
           max-width: 200px;
           text-align: center;
@@ -1075,14 +1101,15 @@ table td, table th {
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 34px;
+            height: auto;
+            min-height: 34px;
             margin-right: 0;
-            line-height: 34px;
+            line-height: 1.35;
             color: var(--main);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            padding: 0 15px;
+            white-space: normal;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+            padding: 5px 15px;
             transition: color 0.35s, background 0.35s;
 
             &::after {
@@ -1118,7 +1145,8 @@ table td, table th {
 
       .item-sub-li {
         position: relative;
-        height: 34px;
+        height: auto;
+        min-height: 34px;
 
         &:hover {
           .item-sub {
@@ -1134,9 +1162,10 @@ table td, table th {
         z-index: 10;
         transform-origin: top;
         opacity: 0;
-        position: relative;
+        position: absolute;
+        top: 0;
         left: 100%;
-        top: -34px;
+        width: 100%;
         padding-left: 7px;
         box-shadow: 7px 3px 8px 0px rgba(0, 0, 0, 0.15);
         border-radius: 0 var(--radius-inner) var(--radius-inner) 0;
@@ -4764,6 +4793,43 @@ header.navbar + section.section,
       display: none;
     }
 
+    .navbar-lang {
+      margin-inline-start: 4px;
+
+      &::after {
+        left: auto;
+        right: 0;
+        transform: none;
+      }
+
+      .navbar-lang-toggle {
+        width: 26px;
+        height: 26px;
+      }
+
+      .navbar-lang-badge {
+        font-size: 13px;
+        -webkit-text-stroke-width: 1.5px;
+      }
+
+      .navbar-lang-dropdown {
+        top: 48px;
+        left: auto;
+        right: 0;
+        transform: translateX(0) perspective(600px) rotateX(-45deg);
+
+        &::before {
+          left: auto;
+          right: 0;
+          transform: translateX(-40%);
+        }
+      }
+
+      &.active .navbar-lang-dropdown {
+        transform: translateX(0) perspective(600px) rotateX(0);
+      }
+    }
+
     .navbar-console {
       width: 23px;
       height: 23px;
@@ -4847,6 +4913,10 @@ header.navbar + section.section,
     }
 
     .navbar-logon {
+      display: none !important;
+    }
+
+    .navbar-lang {
       display: none !important;
     }
 
@@ -6331,6 +6401,202 @@ text-diagram[data-type="mermaid"] {
 #dream-search-result {
   .search-page:last-child {
     margin-bottom: 0 !important;
+  }
+}
+
+//语言切换器
+.navbar-lang {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-inline-start: 8px;
+  flex-shrink: 0;
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9;
+    width: 260px;
+    height: 24px;
+    display: none;
+  }
+
+  &.active::after {
+    display: block;
+  }
+
+  &-toggle {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    color: var(--main);
+    background-color: var(--bg-a);
+    border: 1px solid transparent;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: color 0.35s, background-color 0.35s, border-color 0.35s;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--theme);
+      background-color: var(--light-a);
+      border-color: var(--theme);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--theme);
+      outline-offset: 2px;
+    }
+  }
+
+  &-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    color: var(--theme);
+    pointer-events: none;
+  }
+
+  &-badge {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    -webkit-text-stroke: 2px var(--light-a);
+    paint-order: stroke fill;
+  }
+
+  &.active {
+    .navbar-lang-toggle {
+      color: var(--theme);
+      background-color: var(--light-a);
+      border-color: var(--theme);
+    }
+
+    .navbar-lang-dropdown {
+      visibility: visible;
+      opacity: 1;
+      transform: translateX(-50%) perspective(600px) rotateX(0);
+    }
+  }
+
+  &-dropdown {
+    position: absolute;
+    top: 52px;
+    left: 50%;
+    z-index: 10;
+    width: max-content;
+    min-width: 150px;
+    max-width: 240px;
+    visibility: hidden;
+    opacity: 0;
+    background: var(--bg-d);
+    border-top: 3px solid var(--theme);
+    border-radius: 0 0 var(--radius-inner) var(--radius-inner);
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.15);
+    transform-origin: top;
+    transform: translateX(-50%) perspective(600px) rotateX(-45deg);
+    transition: opacity 0.35s, visibility 0.35s, transform 0.35s;
+
+    &::before {
+      content: "";
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 7px solid transparent;
+      border-right: 7px solid transparent;
+      border-bottom: 7px solid var(--theme);
+    }
+  }
+
+  &-menu {
+    width: 100%;
+    max-height: 70vh;
+    margin: 0;
+    padding: 10px 0;
+    list-style: none;
+    overflow-y: auto;
+    border-radius: 0 0 var(--radius-inner) var(--radius-inner);
+
+    .navbar-lang-item {
+      padding: 8px 14px;
+    }
+  }
+
+  &-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    color: var(--title);
+    font-size: 14px;
+    line-height: 1.4;
+    white-space: nowrap;
+    transition: color 0.2s, background 0.2s;
+
+    .navbar-lang-check {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      color: var(--theme);
+    }
+
+    &:hover,
+    &:focus-visible {
+      color: var(--theme);
+      background: var(--bg-a);
+    }
+
+    &.current {
+      color: var(--theme);
+      font-weight: 500;
+    }
+  }
+}
+
+//移动端抽屉语言菜单
+.navbar-slideout-lang {
+  .panel {
+    > span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+
+      > i {
+        color: var(--main);
+        font-size: 1.1rem;
+      }
+    }
+  }
+
+  .navbar-lang-item {
+    > i {
+      color: var(--theme);
+      font-size: 16px;
+    }
+
+    &:hover,
+    &.current {
+      color: var(--theme);
+    }
   }
 }
 

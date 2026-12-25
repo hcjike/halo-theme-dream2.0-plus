@@ -233,6 +233,8 @@ let pendingContainerClass = null
 let pendingTitle = null
 let pendingMetas = []
 let pendingCanonical = null
+let pendingAlternates = []
+let pendingLanguageDoc = null
 let pendingInlineStyles = []
 let pendingScripts = []
 
@@ -264,21 +266,25 @@ const syncContainerClass = () => {
   })
 }
 
-/* title / 页面级 meta / canonical：只换这几项，head 里站点级的样式与脚本保持首屏那份 */
+/* title / 页面级 meta / canonical / 多语言 hreflang：只换这几项，head 里站点级的样式与脚本保持首屏那份 */
 const syncPageHead = () => {
   if (pendingTitle) document.title = pendingTitle
   pendingTitle = null
 
-  if (pendingMetas.length === 0 && !pendingCanonical) return
-  document.head.querySelectorAll('meta[name], meta[property], link[rel="canonical"]').forEach(function (el) {
+  if (pendingMetas.length === 0 && !pendingCanonical && pendingAlternates.length === 0) return
+  document.head.querySelectorAll('meta[name], meta[property], link[rel="canonical"], link[hreflang]').forEach(function (el) {
     el.remove()
   })
   pendingMetas.forEach(function (meta) {
     document.head.appendChild(meta)
   })
   if (pendingCanonical) document.head.appendChild(pendingCanonical)
+  pendingAlternates.forEach(function (link) {
+    document.head.appendChild(link)
+  })
   pendingMetas = []
   pendingCanonical = null
+  pendingAlternates = []
 }
 
 /*
@@ -364,7 +370,7 @@ const pjax = new Pjax({
    */
   selectors: [CONTENT_SELECTOR],
   defaultTrigger: {
-    exclude: 'a[target="_blank"], a[data-not-pjax]',
+    exclude: 'a[target="_blank"], a[data-not-pjax], a[hreflang], a[data-multilingual-ignore]',
   },
   scrollTo: 0,
   scrollRestoration: true,
@@ -384,6 +390,10 @@ const pjax = new Pjax({
       })
       const canonical = doc.head.querySelector('link[rel="canonical"]')
       pendingCanonical = canonical ? canonical.cloneNode(true) : null
+      pendingAlternates = Array.from(doc.head.querySelectorAll('link[hreflang]'), function (el) {
+        return el.cloneNode(true)
+      })
+      pendingLanguageDoc = doc
 
       const assets = collectPageAssets(doc)
       /* 样式直接插入 head 就开始下载；脚本先 preload，执行留到切换完成后 */
@@ -401,6 +411,8 @@ const pjax = new Pjax({
     // 节点替换完成、页面脚本执行之前：先落地布局、banner 显隐与 head，避免第一帧闪一下
     switchesResult: (result) => {
       syncContainerClass()
+      window.syncLanguageSwitcher && window.syncLanguageSwitcher(pendingLanguageDoc)
+      pendingLanguageDoc = null
       /*
        * banner 在正文列之外，节点不重建，但显隐要跟着当前路径走。
        * 必须在这一步（替换后、绘制前）定好：放到 pjax:success 里会等脚本执行完，
