@@ -2,6 +2,8 @@ apiVersion: v1alpha1
 kind: Setting
 metadata:
   name: theme-dream2-plus-setting
+  annotations:
+    multilingual.halo.run/translation-mode: "explicit"
 spec:
   forms:
     - group: basic_info
@@ -14,21 +16,25 @@ spec:
           value: admin
           help: 后台用户管理中作者的用户名，填写错误将导致个人资料显示异常（示例：admin）
         - $formkit: text
+          translatable: true
           name: document_hidden_title
           label: 离屏文案（离开）
           placeholder: '请输入标题'
           help: '浏览器切换到其它标签或后台时页面标题展示的文字。'
         - $formkit: text
+          translatable: true
           name: document_visible_title
           label: 离屏文案（回来）
           placeholder: '请输入标题'
           help: '浏览器返回到当前标签时页面标题展示的文字。'
         - $formkit: text
+          translatable: true
           name: index_inform
           label: 首页通知
           placeholder: 请输入通知内容
           help: '在首页显示一条通知。'
         - $formkit: textarea
+          translatable: true
           name: copy_explain
           label: 拷贝说明
           placeholder: 请输入说明内容
@@ -165,6 +171,7 @@ spec:
                     - value: 'hidden_not_mobile'
                       label: 非移动设备隐藏
                 - $formkit: code
+                  translatable: true
                   name: content
                   if: $value.type === 'custom'
                   language: html
@@ -175,10 +182,12 @@ spec:
                   help: '注意：父级元素为行内块div，需遵守HTML语法。'
         - $formkit: text
           name: record_number
+          translatable: true
           label: 备案号
           placeholder: 'XICP备XXXXXXXXXX号-X'
         - $formkit: text
           name: record_number_ps
+          translatable: true
           label: 公安部备案
           placeholder: 'X公网安备 XXXXXXXXXXXXXX号'
         - $formkit: datetime-local
@@ -187,6 +196,7 @@ spec:
           help: '请选择建站时间，未选择时不显示。'
         - $formkit: attachment
           name: cloud_by_logo
+          translatable: true
           aspectRatio: 1/1
           accepts:
             - "image/*"
@@ -194,10 +204,12 @@ spec:
           placeholder: '请输入/选择 Logo 路径'
         - $formkit: text
           name: cloud_by_url
+          translatable: true
           label: '云服务提供商 URL'
           placeholder: '请输入链接地址'
         - $formkit: attachment
           name: cdn_by_logo
+          translatable: true
           aspectRatio: 1/1
           accepts:
             - "image/*"
@@ -205,6 +217,7 @@ spec:
           placeholder: '请输入/选择 Logo 路径'
         - $formkit: text
           name: cdn_by_url
+          translatable: true
           label: 'CDN提供商 URL'
           placeholder: '请输入链接地址'
         - $formkit: select
@@ -418,6 +431,7 @@ spec:
                   - '1.4em'
                   - '1.5em'
             - $formkit: text
+              translatable: true
               name: console_title
               label: 控制台鼠标悬停提示，留空不显示
             - $formkit: text
@@ -553,6 +567,7 @@ spec:
           value: false
           help: '开启后，横幅将全屏显示，反之则为默认显示。'
         - $formkit: text
+          translatable: true
           name: banner_description
           label: 横幅文字描述
           placeholder: '请输入描述内容'
@@ -645,6 +660,7 @@ spec:
               label: $value.title
           children:
             - $formkit: text
+              translatable: true
               name: title
               label: 标题
             - $formkit: text
@@ -1038,6 +1054,7 @@ spec:
                 - value: 'is-not-hidden'
                   label: 不隐藏
             - $formkit: text
+              translatable: true
               name: title
               label: 侧边栏标题
               placeholder: '请输入标题内容'
@@ -1059,6 +1076,7 @@ spec:
                   - '1.4em'
                   - '1.5em'
             - $formkit: code
+              translatable: true
               name: content
               if: $value.type === 'notice' || $value.type === 'ad_piece' || $value.type === 'custom'
               language: html
@@ -1093,12 +1111,14 @@ spec:
           help: '开启后侧边栏信息模块会根据配置的彩字内容显示彩字切换效果。'
           value: false
         - $formkit: textarea
+          translatable: true
           name: color_character
           label: 侧边栏信息-彩字内容
           placeholder: 请输入彩字内容
           rows: 4
           help: "按行输入彩字消息内容，一行一条。"
         - $formkit: text
+          translatable: true
           name: profile_location
           label: 侧边栏信息-地理位置
           placeholder: '请输入个人所在地'
@@ -1130,6 +1150,7 @@ spec:
               label: 访问数量
         - $formkit: text
           name: profile_theme_button
+          translatable: true
           label: 侧边栏信息-主题按钮
           placeholder: '按钮名称|按钮地址'
           help: '需要按钮名称和按钮地址两个参数，参数间用 “|” 分隔，放空则不显示主题按钮。'
@@ -1151,6 +1172,7 @@ spec:
               url: mailto:邮箱地址
           children:
             - $formkit: text
+              translatable: true
               name: name
               label: 名称
               validation: required
@@ -1245,10 +1267,12 @@ spec:
           placeholder: '请输入个人主页地址'
         - $formkit: text
           name: love_time
+          translatable: true
           label: 侧边栏恋爱墙-恋爱时间
           placeholder: 'YYYY/MM/dd HH:mm:ss'
           help: '按YYYY/MM/dd HH:mm:ss格式输入时间进行倒计时，非时间格式则直接显示文本。'
         - $formkit: text
+          translatable: true
           name: countdown_name
           label: 自定义纪念日-名称
           placeholder: '如：生日、春节、纪念日...'
@@ -1447,11 +1471,13 @@ spec:
           placeholder: '请输入RSS订阅地址'
           help: '用于交换友链时添加朋友圈的RSS订阅地址。'
         - $formkit: text
+          translatable: true
           name: links_descriptive
           label: 友链页面-自定义描述
           placeholder: '请输入描述'
           help: '用于交换友链时添加的描述，留空使用用户信息。'
         - $formkit: code
+          translatable: true
           name: links_info
           label: "友链页面-补充信息"
           placeholder: '请输入补充信息'
@@ -1560,6 +1586,7 @@ spec:
               help: '开启后在新标签页打开目标页面，反之在当前窗口打开目标页面，搜索表单、热门文章风格有效。'
             - $formkit: code
               if: $get(search_style).value != 'basic'
+              translatable: true
               name: search_empty_tips
               validation: required
               label: "搜索页面-无搜索结果提示语"
@@ -1592,6 +1619,7 @@ spec:
           validation: required
           help: '设置展示的最新评论数量（不含回复）。建议填写 1–50 之间的整数，数值过大会影响加载速度。'
         - $formkit: code
+          translatable: true
           name: message_board_desc
           validation: required
           label: 留言板-留言说明
@@ -1771,6 +1799,7 @@ spec:
                 - value: 'error/common/error_custom'
                   label: 自定义
             - $formkit: code
+              translatable: true
               name: html_content_4xx
               if: $get(style_4xx).value === 'error/common/error_custom'
               validation: required
@@ -1799,6 +1828,7 @@ spec:
                 - value: 'error/common/error_custom'
                   label: 自定义
             - $formkit: code
+              translatable: true
               name: html_content_5xx
               if: $get(style_5xx).value === 'error/common/error_custom'
               validation: required
@@ -1836,9 +1866,11 @@ spec:
             effects_lantern_right: 迎
           children:
             - $formkit: text
+              translatable: true
               name: effects_lantern_left
               label: 灯笼特效左侧灯笼文本，仅显示第一个字符，留空时只显示灯笼
             - $formkit: text
+              translatable: true
               name: effects_lantern_right
               label: 灯笼特效右侧灯笼文本，仅显示第一个字符，留空时只显示灯笼
         - $formkit: select
@@ -1958,6 +1990,7 @@ spec:
                   value: ""
                   placeholder: '请输入时间段，使用“|”分割开始和结束时间或输入单日日期'
                 - $formkit: textarea
+                  translatable: true
                   name: time_span_desc
                   label: 描述
                   value: ""
@@ -2042,6 +2075,7 @@ spec:
           placeholder: '请输入/选择安全链接页面的背景图片'
           help: '请输入/选择安全链接页面的背景图片，留空不显示背景'
         - $formkit: text
+          translatable: true
           name: security_link_page_title
           if: $get(enable_security_link).value
           label: 安全链接页面-页面标题
@@ -2049,6 +2083,7 @@ spec:
           placeholder: '请输入安全链接页面的页面标题'
           help: '请输入安全链接页面的页面标题，留空默认为：“选择页面的标题 - 站点名”，“ {title} ”表示站点主标题，位置为浏览器显示的标题。'
         - $formkit: text
+          translatable: true
           name: security_link_site_title
           if: $get(enable_security_link).value
           label: 安全链接页面-站点标题
@@ -2056,6 +2091,7 @@ spec:
           placeholder: '请输入安全链接页面站点的标题'
           help: '请输入安全链接页面站点的标题，留空不显示，“ {title} ”表示站点主标题，位置为图标下方。'
         - $formkit: code
+          translatable: true
           name: security_link_tip_desc
           if: $get(enable_security_link).value
           label: 安全链接页面-提示区域文本描述
@@ -2072,6 +2108,7 @@ spec:
           placeholder: '请输入安全链接页面自动跳转时间(秒)'
           help: '输入安全链接页面自动跳转时间(秒)，默认5秒，小于等于0时关闭自动跳转。'
         - $formkit: code
+          translatable: true
           name: security_link_jump_desc
           if: $get(enable_security_link).value
           validation: required
@@ -2192,6 +2229,7 @@ spec:
             - value: 'custom'
               label: 自定义通知
         - $formkit: code
+          translatable: true
           name: pop_notice_content
           if: $get(show_pop_notice).value != 'false'
           language: html
@@ -2214,12 +2252,14 @@ spec:
             - value: 'forever'
               label: 永久关闭
         - $formkit: text
+          translatable: true
           name: pop_notice_title
           if: $get(show_pop_notice).value == 'side' || $get(show_pop_notice).value == 'stagnant'
           label: 通知标题
           help: '显示侧知的标题信息，留空时隐藏。非【自定义通知】和【不显示】生效。'
           value: '通知'
         - $formkit: text
+          translatable: true
           name: pop_notice_btn
           if: $get(show_pop_notice).value == 'side' || $get(show_pop_notice).value == 'stagnant'
           label: 通知按键内容
@@ -2273,6 +2313,7 @@ spec:
           help: '填入CSS代码，无需style标签，将插入head标签尾部。'
         - $formkit: code
           name: external_js_head
+          translatable: true
           language: javascript
           height: 100px
           label: "外部 JS 链接（head）"
@@ -2280,6 +2321,7 @@ spec:
           help: '填入外部JS链接，需要script标签，可按情况指定async和defer属性，将插入head标签尾部。'
         - $formkit: code
           name: inline_js_head
+          translatable: true
           language: javascript
           height: 100px
           label: "内嵌 JS（head）"
@@ -2288,12 +2330,14 @@ spec:
         - $formkit: code
           name: external_js_body
           language: javascript
+          translatable: true
           height: 100px
           label: "外部 JS 链接（body）"
           placeholder: 请输入 script 标签
           help: '填入外部JS链接，需要script标签，可按情况指定async和defer属性，将插入body标签尾部。'
         - $formkit: code
           language: javascript
+          translatable: true
           height: 100px
           name: inline_js_body
           label: "内嵌JS（body）"
@@ -2302,6 +2346,7 @@ spec:
         - $formkit: code
           language: html
           height: 100px
+          translatable: true
           name: inline_body_html
           label: "内嵌Html内容（body）"
           placeholder: 请输入 Html 代码内容
