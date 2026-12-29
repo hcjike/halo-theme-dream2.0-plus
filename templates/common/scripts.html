@@ -31,7 +31,7 @@
         <script th:src="@{/assets/js/pjax.min.js(mew=${theme.spec.version})}"></script>
     </th:block>
 
-    <script th:if="${isPost == true || isPhotos == true}" data-pjax async th:src="@{/assets/lib/fancybox@5.3.7/jquery.fancybox.min.js}"></script>
+    <script th:if="${isPost == true || isPhotos == true || isDocsmePage == true}" data-pjax async th:src="@{/assets/lib/fancybox@5.3.7/jquery.fancybox.min.js}"></script>
 
     <script th:if="${theme.config.enhance.busuanzi_group.enable_busuanzi != false && theme.config.enhance.busuanzi_group.enable_busuanzi != 'custom' }" async th:src="@{/assets/lib/busuanzi@2.3/busuanzi.pure.mini.js}"></script>
     <script pjax th:if="${theme.config.enhance.busuanzi_group.enable_busuanzi == 'custom' }" defer th:src="@{${theme.config.enhance.busuanzi_group.busuanzi_custom_url}}"></script>

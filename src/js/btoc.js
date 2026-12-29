@@ -216,6 +216,8 @@ Btoc.init = function (params) {
 }
 
 window.tocPjax = function () {
+  /* 文档页的目录由 docsme.js 按 Docsme 结构单独生成 */
+  if (document.documentElement.classList.contains('docsme-page')) return
   observers.forEach(observer => {
     observer.disconnect()
   })

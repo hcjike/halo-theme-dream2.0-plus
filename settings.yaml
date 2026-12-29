@@ -1627,6 +1627,16 @@ spec:
           value: '理性发言，友善交流；拒绝谩骂与广告，共建清净留言区。'
           height: 100px
           help: '填写留言说明，支持 HTML 格式。'
+        - $formkit: select
+          name: docsme_theme_adapt
+          label: “Docsme 文档管理”-文档页面模板
+          value: 'default'
+          help: '仅对“Docsme 文档管理”插件生效。默认使用“Docsme 文档管理”插件自带模板；需要复用主题导航栏、页脚和明暗主题时，可选择主题适配模板。'
+          options:
+            - label: 保持“Docsme 文档管理”默认
+              value: 'default'
+            - label: 使用主题适配
+              value: 'theme'
     - group: enhance
       label: '增强功能'
       formSchema:

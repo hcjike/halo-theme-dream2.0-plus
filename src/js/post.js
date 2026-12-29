@@ -221,6 +221,8 @@ const postContext = {
 
 window.postPjax = function () {
   if ($('.main-content').length === 0) return
+  /* 文档页由 Docsme 自己的脚本和主题 docsme.js 处理，不套用文章页的代码块与目录逻辑 */
+  if (document.documentElement.classList.contains('docsme-page')) return
   Object.keys(postContext).forEach(
     (c) => postContext[c]()
   )
