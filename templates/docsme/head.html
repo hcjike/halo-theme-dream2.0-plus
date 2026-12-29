@@ -1,0 +1,62 @@
+<th:block xmlns:th="https://www.thymeleaf.org" th:fragment="head (title, pluginScripts, prism)">
+  <title th:text="${title}"></title>
+  <th:block th:replace="~{plugin:plugin-docsme:modules/style}"/>
+  <link rel="stylesheet" th:href="@{/assets/css/docsme.min.css(mew=${theme.spec.version})}"/>
+  <script>
+    window.docsme = window.docsme || {};
+    window.docsme.disableThemeFunction = true;
+    window.docsme.disableTocFunction = true;
+    document.documentElement.classList.add('docsme-page');
+    if (!window.__docsmeThemeBridge) {
+      window.__docsmeThemeBridge = true;
+      (function () {
+        var html = document.documentElement;
+        var apply = function () {
+          var dark = html.classList.contains('night');
+          html.setAttribute('data-theme', dark ? 'dark' : 'light');
+          html.setAttribute('data-color-scheme', dark ? 'dark' : 'light');
+        };
+        apply();
+        if (window.MutationObserver) {
+          new MutationObserver(apply).observe(html, { attributes: true, attributeFilter: ['class'] });
+        }
+      })();
+      (function () {
+        var root = document.documentElement;
+        var syncNavbarHeight = function () {
+          var navbar = document.querySelector('header.navbar');
+          if (!navbar) return;
+          var height = navbar.getBoundingClientRect().height;
+          if (!height) return;
+          var gap = parseFloat(getComputedStyle(root).fontSize) || 14;
+          root.style.setProperty('--dm-navbar-height', height + 'px');
+          root.style.setProperty('--dm-header-height', (height + gap) + 'px');
+        };
+        var start = function () {
+          syncNavbarHeight();
+          window.addEventListener('resize', syncNavbarHeight);
+          window.addEventListener('load', syncNavbarHeight);
+          if (window.ResizeObserver) {
+            var navbar = document.querySelector('header.navbar');
+            if (navbar) {
+              new ResizeObserver(syncNavbarHeight).observe(navbar);
+            }
+          }
+        };
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', start);
+        } else {
+          start();
+        }
+      })();
+    }
+  </script>
+  <th:block th:if="${prism}">
+    <th:block th:replace="~{plugin:plugin-docsme:modules/prism}"/>
+  </th:block>
+  <th:block th:replace="~{plugin:plugin-docsme:modules/script}"/>
+  <script th:src="@{/assets/js/docsme.min.js(mew=${theme.spec.version})}"></script>
+  <th:block th:if="${pluginScripts}">
+    <th:block th:replace="~{plugin:plugin-docsme:modules/plugin-scripts}"/>
+  </th:block>
+</th:block>

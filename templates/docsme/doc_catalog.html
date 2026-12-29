@@ -1,0 +1,39 @@
+<th:block xmlns:th="https://www.thymeleaf.org" th:fragment="doc-catalog"
+           th:with="docsmeLeftSticky=${#strings.isEmpty(theme.config.basic_style.left_sidebar_sticky) ? 'bottom' : theme.config.basic_style.left_sidebar_sticky},
+                    docsmeRightSticky=${#strings.isEmpty(theme.config.basic_style.right_sidebar_sticky) ? 'top' : theme.config.basic_style.right_sidebar_sticky}">
+  <div class="dm-layout"
+       th:classappend="${'docsme-left-' + docsmeLeftSticky + ' docsme-right-' + docsmeRightSticky}">
+    <aside class="dm-sidebar" dm-data dm-bind:class="{'dm-sidebar--show' : $store.sidebar.open}">
+      <div class="dm-sidebar__content">
+        <ul class="dm-nav-tree">
+          <li th:replace="~{plugin:plugin-docsme:modules/doc-tree :: single(docTrees=${docTrees})}" />
+        </ul>
+      </div>
+    </aside>
+    <div class="dm-sidebar-backdrop" dm-data dm-show="$store.sidebar.open" dm-on:click="$store.sidebar.open = false"></div>
+
+    <main class="dm-main">
+      <div class="dm-content">
+        <th:block th:replace="~{docsme/content_header :: header (currentTitle = ${docTree.spec.title}, showToc = ${docTree.spec.type == 'DOC'})}"/>
+
+        <div class="card">
+          <div class="card-content main">
+            <div class="dm-directory-grid">
+              <a th:each="node : ${sonNodes}" th:href="${node.status.permalink}" class="dm-directory-card">
+                <div class="dm-directory-card__icon" th:text="${node.spec.type == 'TREE' ? '📁' : '📝'}"></div>
+                <div class="dm-directory-card__content">
+                  <h3 class="dm-directory-card__title" th:text="${node.spec.title}"></h3>
+                  <p th:if="${!#strings.isEmpty(node.spec.description)}"
+                     class="dm-directory-card__description"
+                     th:text="${node.spec.description}"></p>
+                </div>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <th:block th:replace="~{docsme/navigation :: navigation}"/>
+      </div>
+    </main>
+  </div>
+</th:block>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<th:block xmlns:th="https://www.thymeleaf.org"
+          th:with="docsmeAvailable=${pluginFinder.available('plugin-docsme')},
+                   docsmeUseTheme=${theme.config.page_config?.docsme_theme_adapt == 'theme' and docsmeAvailable},
+                   isDocsmePage=${docsmeUseTheme}">
+  <th:block th:if="${docsmeUseTheme}">
+    <th:block th:replace="~{layout :: html(head = ~{::docsmeHead}, content = ~{::docsmeContent})}">
+      <th:block th:fragment="docsmeHead">
+        <th:block th:replace="~{docsme/head :: head (title = ${docTree.spec.title + ' - ' + project.spec.displayName}, pluginScripts = true, prism = false)}"/>
+      </th:block>
+      <th:block th:fragment="docsmeContent">
+        <div class="dm-container">
+          <th:block th:replace="~{docsme/doc_catalog :: doc-catalog}"/>
+        </div>
+      </th:block>
+    </th:block>
+  </th:block>
+  <th:block th:unless="${docsmeUseTheme}">
+    <th:block th:if="${docsmeAvailable}">
+      <th:block th:replace="~{plugin:plugin-docsme:doc-catalog}"/>
+    </th:block>
+    <th:block th:unless="${docsmeAvailable}">
+      <th:block th:replace="~{docsme/fallback :: page (title = ${site.title})}"/>
+    </th:block>
+  </th:block>
+</th:block>
