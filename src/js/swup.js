@@ -204,9 +204,12 @@ const runScriptNode = (node) => new Promise(function (resolve) {
   }
 
   if (!src) {
+    const isModule = (node.getAttribute('type') || '').trim().toLowerCase() === 'module'
     document.head.appendChild(el)
-    /* 非 JS 的内联内容（JSON、模板）留在 head，供页面脚本读取；可执行的执行完即可移除，避免堆积 */
-    if (executable) el.remove()
+    /* 非 JS 的内联内容（JSON、模板）留在 head，供页面脚本读取；普通内联脚本执行完即可移除，
+       模块脚本保留下来，后续初始化可能要读取其中的配置，执行后记入已执行集合避免重复注入 */
+    if (executable && !isModule) el.remove()
+    if (executable && node.closest('head')) executedSiteScripts.add(node.textContent)
     next()
     return
   }
@@ -277,6 +280,7 @@ const runContentScripts = () => {
 
 /* 每次导航从新页面文档里摘出来的页面级信息：page:load 填，切换完成后落地 */
 let pendingContainerClass = null
+let pendingDocsmePage = false
 let pendingMetas = []
 let pendingCanonical = null
 let pendingAlternates = []
@@ -309,6 +313,21 @@ const syncContainerClass = () => {
     el.setAttribute('class', className)
     log('同步布局容器 class：' + className)
   })
+}
+
+/*
+ * Docsme 主题适配页的样式与脚本都挂在 html.docsme-page 下：
+ * 进入文档页时补上并同步明暗属性，离开时摘掉，避免文档样式继续作用到普通页面。
+ */
+const syncDocsmePage = () => {
+  const html = document.documentElement
+  const isDocsme = pendingDocsmePage
+  pendingDocsmePage = false
+  html.classList.toggle('docsme-page', isDocsme)
+  if (!isDocsme) return
+  const dark = html.classList.contains('night')
+  html.setAttribute('data-theme', dark ? 'dark' : 'light')
+  html.setAttribute('data-color-scheme', dark ? 'dark' : 'light')
 }
 
 /* 页面级 meta / canonical / 多语言 hreflang：title 由 Swup 自己同步，这里只换剩下这几项 */
@@ -446,6 +465,8 @@ const swup = new Swup({
     /* 下载链接交给浏览器：交给 Swup 会白取一次二进制内容再退回整页跳转 */
     if (el.hasAttribute('download')) return true
     const href = (el.getAttribute('href') || '').trim()
+    /* 页内锚点交给浏览器，保留主题的平滑滚动和滚动偏移 */
+    if (href.startsWith('#')) return true
     return /^(mailto:|tel:|javascript:)/i.test(href)
   },
   plugins: [
@@ -513,6 +534,8 @@ swup.hooks.on('visit:start', () => {
   if (!isMobileLayout()) document.documentElement.classList.add('pjax-swapping')
   /* 复位抽屉/遮罩/搜索面板（手机端带动画），并解除 html 上的滚动锁定 */
   runInit('closeNavbarPanels')
+  /* 移动端抽屉若开着，先通过遮罩把 Docsme 的 sidebar / toc store 关掉，避免新页面仍保持展开 */
+  window.docsmeCloseDrawers && window.docsmeCloseDrawers()
 })
 
 /*
@@ -530,6 +553,7 @@ swup.hooks.before('content:replace', (visit) => {
   navigationToken++
 
   pendingContainerClass = containerClassOf(doc)
+  pendingDocsmePage = !!doc.querySelector('.dm-container')
   pendingMetas = Array.from(doc.head.querySelectorAll('meta[name], meta[property]'), function (el) {
     return el.cloneNode(true)
   })
@@ -558,6 +582,7 @@ swup.hooks.before('content:replace', (visit) => {
  */
 swup.hooks.on('content:replace', () => {
   syncContainerClass()
+  syncDocsmePage()
   /*
    * banner 在正文列之外，节点不重建，但显隐要跟着当前路径走。
    * 必须在这一步（替换后、绘制前）定好：放到 page:view 里会等脚本执行完，
@@ -631,6 +656,8 @@ swup.hooks.on('page:view', async () => {
   window.journalPjax && window.journalPjax()
   /* 初始化文章界面 */
   window.postPjax && window.postPjax()
+  /* 重建 Docsme 文档页的本页目录并补渲染公式 */
+  window.docsmePjax && window.docsmePjax()
 
   log('全部处理完成')
 })

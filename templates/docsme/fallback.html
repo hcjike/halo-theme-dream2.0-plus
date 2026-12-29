@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<th:block xmlns:th="https://www.thymeleaf.org" th:fragment="page (title)">
+  <th:block th:replace="~{layout :: html(head = ~{::fallbackHead}, content = ~{::fallbackContent})}">
+    <th:block th:fragment="fallbackHead">
+      <title th:text="${title}"></title>
+    </th:block>
+    <th:block th:fragment="fallbackContent">
+      <div class="card" style="padding: 2rem; text-align: center;">
+        <p th:text="#{docs.fallback.notice}"></p>
+        <p th:text="#{docs.fallback.tip}"></p>
+      </div>
+    </th:block>
+  </th:block>
+</th:block>

@@ -1,0 +1,68 @@
+<header xmlns:th="https://www.thymeleaf.org" th:fragment="header (currentTitle, showToc)" class="dm-content__header">
+  <div class="dm-doc-heading">
+    <a class="dm-doc-heading__main" th:href="${project.status.permalink}" th:title="${project.spec.displayName}">
+      <div class="dm-doc-heading__icon" th:if="${!#strings.isEmpty(project.spec.icon)}">
+        <img th:src="${project.spec.icon}" th:alt="${project.spec.displayName}"/>
+      </div>
+      <div class="dm-doc-heading__icon dm-doc-heading__icon--fallback" th:if="${#strings.isEmpty(project.spec.icon)}">
+        <i class="ri-book-open-line"></i>
+      </div>
+      <h1 class="dm-doc-heading__title" th:text="${project.spec.displayName}"></h1>
+    </a>
+
+    <div class="dm-doc-switcher"
+         th:if="${docTree != null and docTree.status != null and versions != null and #lists.size(versions) gt 1 and currentVersion != null}"
+         dm-data="{ open: false, toggle() { this.open = !this.open }, close() { this.open = false } }"
+         dm-on:keydown.escape.prevent.stop="close()"
+         dm-on:click.outside="close()"
+         dm-bind:class="{'is-open': open}">
+      <button type="button"
+              class="dm-doc-switcher__button"
+              dm-on:click="toggle()"
+              dm-bind:aria-expanded="open"
+              aria-haspopup="menu">
+        <i class="ri-git-branch-line"></i>
+        <span class="dm-doc-switcher__label" th:text="${currentVersion.spec.slug}"></span>
+        <i class="ri-arrow-down-s-line dm-doc-switcher__arrow"></i>
+      </button>
+      <div class="dm-doc-switcher__panel" role="menu" th:aria-label="#{docs.version.switch}">
+        <div class="dm-doc-switcher__panel-title">[[#{docs.version.switch}]]</div>
+        <a th:each="version : ${versions}"
+           class="dm-doc-switcher__item"
+           role="menuitem"
+           th:classappend="${version.spec.slug == currentVersion.spec.slug ? 'is-active' : ''}"
+           th:href="${#strings.replace(docTree.status.permalink, currentVersion.status.permalink, version.status.permalink)}"
+           th:attr="aria-current=${version.spec.slug == currentVersion.spec.slug ? 'true' : null}">
+          <span class="dm-doc-switcher__item-name" th:text="${version.spec.slug}"></span>
+          <i class="ri-check-line dm-doc-switcher__check"
+             th:if="${version.spec.slug == currentVersion.spec.slug}"></i>
+        </a>
+      </div>
+    </div>
+
+    <span class="dm-doc-version-chip"
+          th:if="${docTree != null and docTree.status != null and (versions == null or #lists.size(versions) le 1) and currentVersion != null and currentVersion.spec != null and !#strings.isEmpty(currentVersion.spec.slug)}">
+      <i class="ri-git-branch-line"></i>
+      <span th:text="${currentVersion.spec.slug}"></span>
+    </span>
+  </div>
+
+  <div class="dm-content__header-bar">
+    <nav class="dm-content__breadcrumb" th:aria-label="#{docs.breadcrumb.aria}">
+      <a th:href="${project.status.permalink}" th:text="#{docs.breadcrumb.home}"></a>
+      <a th:each="crumb : ${crumbs}"
+         th:href="${crumb.status.permalink}"
+         th:text="${crumb.spec.title}"></a>
+    </nav>
+    <div class="dm-content__controls">
+      <button type="button" dm-data dm-on:click="$store.sidebar.open = !$store.sidebar.open">
+        <span class="icon-[mingcute--menu-line]"></span>
+        [[#{docs.menu}]]
+      </button>
+      <button type="button" dm-data th:if="${showToc}" dm-on:click="$store.toc.open = !$store.toc.open">
+        <span class="icon-[mingcute--list-ordered-line]"></span>
+        [[#{docs.toc.title}]]
+      </button>
+    </div>
+  </div>
+</header>

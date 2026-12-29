@@ -1,0 +1,52 @@
+<th:block xmlns:th="https://www.thymeleaf.org" th:fragment="doc"
+           th:with="docsmeLeftSticky=${#strings.isEmpty(theme.config.basic_style.left_sidebar_sticky) ? 'bottom' : theme.config.basic_style.left_sidebar_sticky},
+                    docsmeRightSticky=${#strings.isEmpty(theme.config.basic_style.right_sidebar_sticky) ? 'top' : theme.config.basic_style.right_sidebar_sticky}">
+  <div class="dm-layout"
+       th:classappend="${'docsme-left-' + docsmeLeftSticky + ' docsme-right-' + docsmeRightSticky}">
+    <aside class="dm-sidebar" dm-data dm-bind:class="{'dm-sidebar--show' : $store.sidebar.open}">
+      <div class="dm-sidebar__content">
+        <ul class="dm-nav-tree">
+          <li th:replace="~{plugin:plugin-docsme:modules/doc-tree :: single(docTrees=${docTrees})}" />
+        </ul>
+      </div>
+    </aside>
+    <div class="dm-sidebar-backdrop" dm-data dm-show="$store.sidebar.open" dm-on:click="$store.sidebar.open = false"></div>
+
+    <main class="dm-main">
+      <div class="dm-content">
+        <th:block th:replace="~{docsme/content_header :: header (currentTitle = ${docTree.spec.title}, showToc = ${docTree.spec.type == 'DOC'})}"/>
+
+        <div class="card">
+          <div class="card-content main">
+            <h1 class="title" th:text="${docTree.spec.title}"></h1>
+            <hr/>
+            <p th:if="${!#strings.isEmpty(docTree.spec.description)}"
+               class="dm-doc-description"
+               th:text="${docTree.spec.description}"></p>
+
+            <article data-toc-content id="content"
+                     class="main-content article dm-content__body line-numbers"
+                     th:utext="${docInfo.content.content}"></article>
+          </div>
+        </div>
+
+        <div th:if="${project != null and project.spec != null and project.spec.enableComment and site.comment.enable}"
+             id="comment"
+             class="card card-content dm-content__comment comment-wrapper-z-index">
+          <h3 class="comment-title">[[#{global.comment_title}]]</h3>
+          <halo:comment group="doc.halo.run" kind="DocTree" th:attr="name=${docTree.metadata.name}"/>
+        </div>
+
+        <th:block th:replace="~{docsme/navigation :: navigation}"/>
+      </div>
+
+      <aside class="dm-toc" data-toc-container dm-data dm-bind:class="{'dm-toc--show' : $store.toc.open}">
+        <div class="dm-toc__header">
+          <h2>[[#{docs.toc.title}]]</h2>
+        </div>
+        <div class="dm-toc__body" data-toc-list></div>
+      </aside>
+      <div class="dm-toc-backdrop" dm-data dm-show="$store.toc.open" dm-on:click="$store.toc.open = false"></div>
+    </main>
+  </div>
+</th:block>

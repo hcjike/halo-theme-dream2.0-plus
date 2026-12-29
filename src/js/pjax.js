@@ -200,9 +200,12 @@ const runScriptNode = (node) => new Promise(function (resolve) {
   }
 
   if (!src) {
+    const isModule = (node.getAttribute('type') || '').trim().toLowerCase() === 'module'
     document.head.appendChild(el)
-    /* 非 JS 的内联内容（JSON、模板）留在 head，供页面脚本读取；可执行的执行完即可移除，避免堆积 */
-    if (executable) el.remove()
+    /* 非 JS 的内联内容（JSON、模板）留在 head，供页面脚本读取；普通内联脚本执行完即可移除，
+       模块脚本保留下来，后续初始化可能要读取其中的配置，执行后记入已执行集合避免重复注入 */
+    if (executable && !isModule) el.remove()
+    if (executable && node.closest('head')) executedSiteScripts.add(node.textContent)
     next()
     return
   }
@@ -230,6 +233,7 @@ const runPageScripts = async (nodes) => {
 
 /* 每次导航从新页面文档里摘出来的页面级信息：document 钩子填，切换完成后落地 */
 let pendingContainerClass = null
+let pendingDocsmePage = false
 let pendingTitle = null
 let pendingMetas = []
 let pendingCanonical = null
@@ -264,6 +268,21 @@ const syncContainerClass = () => {
     el.setAttribute('class', className)
     log('[pjax] 同步布局容器 class：' + className)
   })
+}
+
+/*
+ * Docsme 主题适配页的样式与脚本都挂在 html.docsme-page 下：
+ * 进入文档页时补上并同步明暗属性，离开时摘掉，避免文档样式继续作用到普通页面。
+ */
+const syncDocsmePage = () => {
+  const html = document.documentElement
+  const isDocsme = pendingDocsmePage
+  pendingDocsmePage = false
+  html.classList.toggle('docsme-page', isDocsme)
+  if (!isDocsme) return
+  const dark = html.classList.contains('night')
+  html.setAttribute('data-theme', dark ? 'dark' : 'light')
+  html.setAttribute('data-color-scheme', dark ? 'dark' : 'light')
 }
 
 /* title / 页面级 meta / canonical / 多语言 hreflang：只换这几项，head 里站点级的样式与脚本保持首屏那份 */
@@ -370,7 +389,7 @@ const pjax = new Pjax({
    */
   selectors: [CONTENT_SELECTOR],
   defaultTrigger: {
-    exclude: 'a[target="_blank"], a[data-not-pjax], a[hreflang], a[data-multilingual-ignore]',
+    exclude: 'a[target="_blank"], a[data-not-pjax], a[hreflang], a[data-multilingual-ignore], a[href^="#"], a[download]',
   },
   scrollTo: 0,
   scrollRestoration: true,
@@ -384,6 +403,7 @@ const pjax = new Pjax({
       registerDocumentAssets()
       navigationToken++
       pendingContainerClass = containerClassOf(doc)
+      pendingDocsmePage = !!doc.querySelector('.dm-container')
       pendingTitle = doc.title
       pendingMetas = Array.from(doc.head.querySelectorAll('meta[name], meta[property]'), function (el) {
         return el.cloneNode(true)
@@ -411,6 +431,7 @@ const pjax = new Pjax({
     // 节点替换完成、页面脚本执行之前：先落地布局、banner 显隐与 head，避免第一帧闪一下
     switchesResult: (result) => {
       syncContainerClass()
+      syncDocsmePage()
       window.syncLanguageSwitcher && window.syncLanguageSwitcher(pendingLanguageDoc)
       pendingLanguageDoc = null
       /*
@@ -456,6 +477,8 @@ document.addEventListener('pjax:send', function () {
   if (!isMobileLayout) document.documentElement.classList.add('pjax-swapping')
   /* 复位抽屉/遮罩/搜索面板（手机端带动画），并解除 html 上的滚动锁定 */
   commonContext.closeNavbarPanels()
+  /* 移动端抽屉若开着，先通过遮罩把 Docsme 的 sidebar / toc store 关掉，避免新页面仍保持展开 */
+  window.docsmeCloseDrawers && window.docsmeCloseDrawers()
 })
 
 // pjax:success - 内容替换成功后
@@ -509,6 +532,8 @@ document.addEventListener('pjax:success', async function () {
   window.journalPjax && window.journalPjax()
   /* 初始化文章界面 */
   window.postPjax && window.postPjax()
+  /* 重建 Docsme 文档页的本页目录并补渲染公式 */
+  window.docsmePjax && window.docsmePjax()
 
   log('全部处理完成')
   window.DProgress && DProgress.done()

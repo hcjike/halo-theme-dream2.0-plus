@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<th:block xmlns:th="https://www.thymeleaf.org"
+          th:with="docsmeAvailable=${pluginFinder.available('plugin-docsme')},
+                   docsmeUseTheme=${theme.config.page_config?.docsme_theme_adapt == 'theme' and docsmeAvailable},
+                   isDocsmePage=${docsmeUseTheme}">
+  <th:block th:if="${docsmeUseTheme}">
+    <th:block th:replace="~{layout :: html(head = ~{::docsmeHead}, content = ~{::docsmeContent})}">
+      <th:block th:fragment="docsmeHead">
+        <th:block th:replace="~{docsme/head :: head (title = ${docTree.spec.title + ' - ' + project.spec.displayName}, pluginScripts = true, prism = true)}"/>
+      </th:block>
+      <th:block th:fragment="docsmeContent">
+        <div class="dm-container">
+          <th:block th:replace="~{docsme/doc :: doc}"/>
+        </div>
+      </th:block>
+    </th:block>
+  </th:block>
+  <th:block th:unless="${docsmeUseTheme}">
+    <th:block th:if="${docsmeAvailable}">
+      <html th:lang="${site.language}">
+        <head>
+          <th:block th:replace="~{docsme/default_head :: head (title = ${docTree.spec.title + ' - ' + project.spec.displayName}, preload = true, pluginScripts = true)}"/>
+        </head>
+        <body>
+          <div class="dm-container">
+            <th:block th:replace="~{plugin:plugin-docsme:modules/header :: header (showThemeSwitcher = true)}"/>
+            <th:block th:replace="~{plugin:plugin-docsme:modules/doc :: doc (footer = ~{::footer})}">
+              <div class="dm-footer" th:fragment="footer">
+                <halo:footer></halo:footer>
+              </div>
+            </th:block>
+          </div>
+        </body>
+      </html>
+    </th:block>
+    <th:block th:unless="${docsmeAvailable}">
+      <th:block th:replace="~{docsme/fallback :: page (title = ${site.title})}"/>
+    </th:block>
+  </th:block>
+</th:block>

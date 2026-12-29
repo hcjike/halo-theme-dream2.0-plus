@@ -1,0 +1,18 @@
+<th:block xmlns:th="https://www.thymeleaf.org" th:fragment="navigation">
+  <div th:if="${linkNavigation != null and (linkNavigation.hasPrevious or linkNavigation.hasNext)}" class="card">
+    <div class="level post-navigation card-content">
+      <a th:if="${linkNavigation.hasPrevious}" class="level-item"
+         th:href="${linkNavigation.previous.link}"
+         th:title="${linkNavigation.previous.title}"
+         th:aria-label="${linkNavigation.previous.title}">
+        <i class="ri-arrow-left-s-line"></i><span th:text="${linkNavigation.previous.title}"></span>
+      </a>
+      <a th:if="${linkNavigation.hasNext}" class="level-item"
+         th:href="${linkNavigation.next.link}"
+         th:title="${linkNavigation.next.title}"
+         th:aria-label="${linkNavigation.next.title}">
+        <span th:text="${linkNavigation.next.title}"></span><i class="ri-arrow-right-s-line"></i>
+      </a>
+    </div>
+  </div>
+</th:block>
