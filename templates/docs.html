@@ -17,7 +17,37 @@
   </th:block>
   <th:block th:unless="${docsmeUseTheme}">
     <th:block th:if="${docsmeAvailable}">
-      <th:block th:replace="~{plugin:plugin-docsme:docs}"/>
+      <html th:lang="${site.language}">
+        <head>
+          <th:block th:replace="~{docsme/default_head :: head (title = ${'文档 - ' + site.title}, preload = false, pluginScripts = false)}"/>
+        </head>
+        <body>
+          <div class="dm-container">
+            <header class="dm-header">
+              <div class="dm-header__content">
+                <div class="dm-header__logo">
+                  <th:block th:unless="${#strings.isEmpty(site.logo)}">
+                    <img class="dm-logo-light" th:src="${site.logo}" th:alt="${site.title}" />
+                    <img class="dm-logo-dark" th:src="${#strings.defaultString(site.darkLogo, site.logo)}" th:alt="${site.title}" />
+                  </th:block>
+                  <a th:href="${site.url}" th:text="${site.title}"></a>
+                </div>
+                <nav class="dm-header__nav">
+                  <button class="dm-header__button" data-theme-switcher>
+                    <span class="theme-icon theme-icon--light icon-[mingcute--brightness-line]"></span>
+                    <span class="theme-icon theme-icon--dark icon-[mingcute--moon-line]"></span>
+                  </button>
+                </nav>
+              </div>
+            </header>
+            <th:block th:replace="~{plugin:plugin-docsme:modules/docs :: docs (footer = ~{::footer}, showHeader = false, showThemeSwitcher = false)}">
+              <div th:fragment="footer" class="dm-footer">
+                <halo:footer></halo:footer>
+              </div>
+            </th:block>
+          </div>
+        </body>
+      </html>
     </th:block>
     <th:block th:unless="${docsmeAvailable}">
       <th:block th:replace="~{docsme/fallback :: page (title = ${#messages.msg('docs.page.title') + ' - ' + site.title})}"/>
