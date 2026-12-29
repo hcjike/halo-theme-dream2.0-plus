@@ -1,0 +1,100 @@
+<th:block xmlns:th="https://www.thymeleaf.org" th:fragment="head (title, preload, pluginScripts)">
+  <meta charset="UTF-8" />
+  <meta content="IE=edge" http-equiv="X-UA-Compatible" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <title th:text="${title}"></title>
+  <link th:if="${preload and project != null and project.spec != null and !#strings.isEmpty(project.spec.icon)}"
+        as="image"
+        rel="preload"
+        th:href="${project.spec.icon}" />
+  <script th:inline="javascript">
+    (function () {
+      var html = document.documentElement
+      var readLocal = function (key) {
+        try {
+          return localStorage.getItem(key)
+        } catch (e) {
+          return null
+        }
+      }
+      var writeLocal = function (key, value) {
+        try {
+          localStorage.setItem(key, value)
+        } catch (e) {
+          // 存储不可用时只保留当前页面的状态
+        }
+      }
+      var defaultTheme = [[${theme.config.basic_style.default_theme}]]
+      var nightInLocal = readLocal('night')
+      var hasNightInLocal = nightInLocal === 'true' || nightInLocal === 'false'
+      var isNight = hasNightInLocal
+        ? nightInLocal === 'true'
+        : defaultTheme === 'night'
+          ? true
+          : defaultTheme === 'system'
+            ? !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
+            : false
+      var apply = function (dark) {
+        if (dark) {
+          html.setAttribute('data-theme', 'dark')
+          html.setAttribute('data-color-scheme', 'dark')
+          html.classList.add('dark')
+        } else {
+          html.setAttribute('data-theme', 'light')
+          html.setAttribute('data-color-scheme', 'light')
+          html.classList.remove('dark')
+        }
+      }
+      var syncStorage = function (dark) {
+        writeLocal('color-scheme', dark ? 'dark' : 'light')
+        writeLocal('special-efficacy-scheme', dark ? 'dark' : 'light')
+      }
+      // 先按主题配置和主题存储确定插件初始明暗状态，并提前写入插件读取的 color-scheme
+      apply(isNight)
+      syncStorage(isNight)
+      var lastNight = isNight
+      // 插件自带的明暗按钮只修改 color-scheme，这里反向写入 night，回到主题页面时保持一致
+      if (window.MutationObserver) {
+        new MutationObserver(function () {
+          var currentNight = html.getAttribute('data-theme') === 'dark' || html.classList.contains('dark')
+          if (currentNight === lastNight) return
+          lastNight = currentNight
+          writeLocal('night', currentNight ? 'true' : 'false')
+          syncStorage(currentNight)
+        }).observe(html, { attributes: true, attributeFilter: ['data-theme', 'class'] })
+      }
+    })()
+  </script>
+  <th:block th:replace="~{plugin:plugin-docsme:modules/style}" />
+  <th:block th:replace="~{plugin:plugin-docsme:modules/script}" />
+  <th:block th:if="${pluginScripts}">
+    <th:block th:replace="~{plugin:plugin-docsme:modules/plugin-scripts}" />
+  </th:block>
+  <style>
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    .dm-header__logo .dm-logo-light {
+      display: inline-block;
+    }
+
+    .dm-header__logo .dm-logo-dark {
+      display: none;
+    }
+
+    html.dark .dm-header__logo .dm-logo-light,
+    html[data-theme="dark"] .dm-header__logo .dm-logo-light {
+      display: none;
+    }
+
+    html.dark .dm-header__logo .dm-logo-dark,
+    html[data-theme="dark"] .dm-header__logo .dm-logo-dark {
+      display: inline-block;
+    }
+  </style>
+</th:block>
