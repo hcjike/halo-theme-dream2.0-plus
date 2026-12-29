@@ -496,6 +496,8 @@ document.addEventListener('pjax:success', async function () {
   runInit('initGallery')
   /* 重新生成目录并修正公告显隐 */
   runInit('initTocAndNotice')
+  /* Markdown 表格按内容分配列宽 */
+  runInit('initMarkdownTables')
   /* 导航高亮 */
   runInit('initNavbar')
   /* 抽屉菜单的展开面板要跟着新的高亮项走（抽屉节点不重建，高亮项变了） */

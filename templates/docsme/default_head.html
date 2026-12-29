@@ -63,6 +63,66 @@
           syncStorage(currentNight)
         }).observe(html, { attributes: true, attributeFilter: ['data-theme', 'class'] })
       }
+
+      // Markdown 表格按内容长度分配列宽，带显式列宽的表格保持原有比例
+      var getTextWeight = function (text) {
+        var weight = 0
+        for (var i = 0; i < text.length; i++) {
+          weight += text.codePointAt(i) > 0x2e80 ? 2 : 1
+        }
+        return weight
+      }
+      var equalizeTables = function () {
+        var tables = document.querySelectorAll('.prose-content table, .dm-content__body table')
+        Array.prototype.forEach.call(tables, function (table) {
+          if (table.classList.contains('dream-table-markdown')) return
+          if (table.querySelector('colgroup')) return
+          var nodes = [table].concat(Array.prototype.slice.call(
+            table.querySelectorAll('col, thead, tbody, tfoot, tr, th, td')
+          ))
+          var hasExplicitWidth = nodes.some(function (node) {
+            if (node.hasAttribute('width') || node.hasAttribute('colwidth')) return true
+            var style = node.getAttribute('style') || ''
+            return /(^|;)\s*(width|min-width|max-width)\s*:/i.test(style)
+          })
+          if (hasExplicitWidth) return
+
+          var columnWeights = []
+          Array.prototype.forEach.call(table.querySelectorAll('tr'), function (row) {
+            Array.prototype.forEach.call(row.cells, function (cell, index) {
+              var weight = getTextWeight((cell.textContent || '').trim())
+              if (columnWeights[index] === undefined || weight > columnWeights[index]) {
+                columnWeights[index] = weight
+              }
+            })
+          })
+          if (columnWeights.length === 0) return
+
+          var tableWidth = table.getBoundingClientRect().width || 800
+          var minWidth = Math.max(48, Math.min(88, tableWidth * 0.08))
+          var maxWidth = tableWidth * 0.45
+          var widths = columnWeights.map(function (weight) {
+            var naturalWidth = (weight || 0) * 8 + 32
+            return Math.min(maxWidth, Math.max(minWidth, naturalWidth))
+          })
+          var totalWidth = widths.reduce(function (sum, width) { return sum + width }, 0)
+          if (totalWidth <= 0) return
+
+          var colgroup = document.createElement('colgroup')
+          widths.forEach(function (width) {
+            var col = document.createElement('col')
+            col.style.width = (width / totalWidth * 100).toFixed(2) + '%'
+            colgroup.appendChild(col)
+          })
+          table.insertBefore(colgroup, table.firstChild)
+          table.classList.add('dream-table-markdown')
+        })
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', equalizeTables)
+      } else {
+        equalizeTables()
+      }
     })()
   </script>
   <th:block th:replace="~{plugin:plugin-docsme:modules/style}" />
@@ -95,6 +155,15 @@
     html.dark .dm-header__logo .dm-logo-dark,
     html[data-theme="dark"] .dm-header__logo .dm-logo-dark {
       display: inline-block;
+    }
+
+    table.dream-table-markdown {
+      table-layout: fixed;
+    }
+
+    table.dream-table-markdown th,
+    table.dream-table-markdown td {
+      word-break: break-word;
     }
   </style>
 </th:block>
