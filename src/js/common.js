@@ -356,6 +356,59 @@ const commonContext = {
         .catch(error => console.error('mermaid 渲染失败:', error))
     })
   },
+  /* Markdown 表格按内容长度分配列宽，带显式列宽的表格保持原有比例 */
+  initMarkdownTables() {
+    const getTextWeight = (text) => {
+      let weight = 0
+      for (const char of text) {
+        weight += (char.codePointAt(0) || 0) > 0x2e80 ? 2 : 1
+      }
+      return weight
+    }
+    const hasExplicitWidth = (table) => {
+      if (table.querySelector('colgroup')) return true
+      const nodes = [table].concat(Array.from(table.querySelectorAll('col, thead, tbody, tfoot, tr, th, td')))
+      return nodes.some((node) => {
+        if (node.hasAttribute('width') || node.hasAttribute('colwidth')) return true
+        const style = node.getAttribute('style') || ''
+        return /(^|;)\s*(width|min-width|max-width)\s*:/i.test(style)
+      })
+    }
+    document.querySelectorAll('.main-content table, .dm-content__body table').forEach((table) => {
+      if (table.classList.contains('dream-table-markdown')) return
+      if (hasExplicitWidth(table)) return
+
+      const columnWeights = []
+      table.querySelectorAll('tr').forEach((row) => {
+        Array.from(row.cells).forEach((cell, index) => {
+          const weight = getTextWeight((cell.textContent || '').trim())
+          if (columnWeights[index] === undefined || weight > columnWeights[index]) {
+            columnWeights[index] = weight
+          }
+        })
+      })
+      if (columnWeights.length === 0) return
+
+      const tableWidth = table.getBoundingClientRect().width || 800
+      const minWidth = Math.max(48, Math.min(88, tableWidth * 0.08))
+      const maxWidth = tableWidth * 0.45
+      const widths = columnWeights.map((weight) => {
+        const naturalWidth = (weight || 0) * 8 + 32
+        return Math.min(maxWidth, Math.max(minWidth, naturalWidth))
+      })
+      const totalWidth = widths.reduce((sum, width) => sum + width, 0)
+      if (totalWidth <= 0) return
+
+      const colgroup = document.createElement('colgroup')
+      widths.forEach((width) => {
+        const col = document.createElement('col')
+        col.style.width = (width / totalWidth * 100).toFixed(2) + '%'
+        colgroup.appendChild(col)
+      })
+      table.insertBefore(colgroup, table.firstChild)
+      table.classList.add('dream-table-markdown')
+    })
+  },
   /* 初始化主题模式（仅用户模式） */
   initMode() {
     //检查是否将暗黑模式保存到 localStorage
@@ -1523,7 +1576,7 @@ let timeLifeHour = -1
   const IMMEDIATE = [
     'initWidget', 'initTocAndNotice', 'initBanner', 'initGallery', 'initMode', 'initNavbar',
     'closeNavbarPanels', 'loveTime', 'webCopyright', 'initTimeCount', 'initCustomCountdown',
-    'showBanner',
+    'showBanner', 'initMarkdownTables',
     /* 滚动状态（右下角按钮组、导航栏收起）依赖滚动距离，必须在首帧前定好最终形态 */
     'initScroll',
   ]
