@@ -1530,6 +1530,13 @@ spec:
           label: 瞬间页面-动态内容折叠
           placeholder: '请输入高度数值（px）'
           help: '动态内容高度超出指定高度后默认进行折叠，指定的高度需大于等于 260px。'
+        - $formkit: number
+          name: journals_follow_ups_fold_count
+          label: 瞬间页面-后续折叠条数
+          min: 0
+          max: 100
+          value: 3
+          help: '后续条数超过指定值时默认折叠多余记录，0 表示不折叠。'
         - $formkit: switch
           onValue: true
           offValue: false
