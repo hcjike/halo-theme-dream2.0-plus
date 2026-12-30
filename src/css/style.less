@@ -4303,12 +4303,12 @@ header.navbar + section.section,
       margin: 5px 0;
     }
 
-    &[data-content-type] > figcaption {
+    &:not(.hljs) > figcaption {
       color: var(--dark-d);
       font-style: italic;
     }
 
-    &:not([data-content-type]) > figcaption {
+    &.hljs > figcaption {
       display: flex;
       background: rgb(153 153 153 / 8%);
       padding: 0;
