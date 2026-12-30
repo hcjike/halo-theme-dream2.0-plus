@@ -13,6 +13,13 @@ const journalContext = {
     $root.on('click', '.journal-content>.expand-done', function () {
       Utils.foldBlock($(this).parent())
     })
+    // 展开和收起后续记录
+    $root.on('click', '.journal-follow-ups-toggle', function () {
+      const $button = $(this)
+      const folded = $button.closest('.journal-follow-ups').toggleClass('is-folded').hasClass('is-folded')
+      $button.find('span').text(folded ? $button.data('expand-text') : $button.data('collapse-text'))
+      $button.find('i').toggleClass('ri-arrow-down-s-line', folded).toggleClass('ri-arrow-up-s-line', !folded)
+    })
     $root.on('click', '.journal-operation-item>.share', function () {
       let $journal = $(this).parents('.journal')
       let title = DreamConfig.journals_share_title + $journal.find('.journal-date>em').text()

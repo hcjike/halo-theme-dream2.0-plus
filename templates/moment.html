@@ -8,7 +8,9 @@
   </th:block>
 
   <th:block th:fragment="momentDetail (moment)">
-    <div class="card card-content journal">
+    <div class="card card-content journal"
+         th:with="supportMomentExtras = ${pluginFinder.available('PluginMoments', '>=1.20.0')},
+                  followUpFoldCount = ${!#strings.isEmpty(theme.config.page_config.journals_follow_ups_fold_count) ? #numbers.sequence(theme.config.page_config.journals_follow_ups_fold_count, theme.config.page_config.journals_follow_ups_fold_count)[0] : 0}">
       <p class="journal-date">
         <i class="ri-send-plane-line"></i>
         <em th:text="${#dates.format(moment.spec.releaseTime,theme.config.basic_info.global_time_format)}"></em>
@@ -35,6 +37,52 @@
           </th:block>
         </div>
       </div>
+      <div class="journal-emotion"
+           th:if="${supportMomentExtras and moment.spec.emotion != null
+                   and (!#strings.isEmpty(moment.spec.emotion.mood)
+                       or !#strings.isEmpty(moment.spec.emotion.weather)
+                       or !#strings.isEmpty(moment.spec.emotion.location))}"
+           th:with="emotion = ${moment.spec.emotion}"
+           th:attr="aria-label=#{page.moments.emotion.ariaLabel}">
+        <span class="journal-emotion-item" th:if="${!#strings.isEmpty(emotion.mood)}"
+              th:data-tooltip="${emotion.mood}" th:text="${emotion.mood}"></span>
+        <span class="journal-emotion-item" th:if="${!#strings.isEmpty(emotion.weather)}"
+              th:data-tooltip="${emotion.weather}">
+          <i class="ri-cloudy-line" aria-hidden="true"></i>
+          <span th:text="${emotion.weather}"></span>
+        </span>
+        <span class="journal-emotion-item" th:if="${!#strings.isEmpty(emotion.location)}"
+              th:data-tooltip="${emotion.location}">
+          <i class="ri-map-pin-2-line" aria-hidden="true"></i>
+          <span th:text="${emotion.location}"></span>
+        </span>
+      </div>
+      <section class="journal-follow-ups"
+               th:if="${supportMomentExtras and !#lists.isEmpty(moment.spec.followUps)}"
+               th:classappend="${followUpFoldCount > 0 and #lists.size(moment.spec.followUps) > followUpFoldCount} ? 'is-folded'"
+               th:attr="aria-label=#{page.moments.followUps.ariaLabel}">
+        <div class="journal-follow-ups-title">
+          <i class="ri-seedling-line" aria-hidden="true"></i>
+          <span th:text="#{page.moments.followUps.heading}"></span>
+          <em th:text="${#lists.size(moment.spec.followUps)}"></em>
+        </div>
+        <ol class="journal-follow-ups-list">
+          <li class="journal-follow-ups-item"
+              th:each="followUp, followUpStat : ${moment.spec.followUps}"
+              th:classappend="${(followUpFoldCount > 0 and followUpStat.count > followUpFoldCount) ? 'journal-follow-ups-extra' : (followUpFoldCount > 0 and followUpStat.count == followUpFoldCount and #lists.size(moment.spec.followUps) > followUpFoldCount ? 'journal-follow-ups-fold-end' : '')}">
+            <time th:if="${followUp.createdAt != null}" th:datetime="${followUp.createdAt}"
+                  th:text="${#temporals.format(followUp.createdAt, theme.config.basic_info.global_time_format)}"></time>
+            <p th:text="${followUp.content}"></p>
+          </li>
+        </ol>
+        <button type="button" class="journal-follow-ups-toggle"
+                th:if="${followUpFoldCount > 0 and #lists.size(moment.spec.followUps) > followUpFoldCount}"
+                th:data-expand-text="${#messages.msg('page.moments.followUps.expand', #lists.size(moment.spec.followUps))}"
+                th:data-collapse-text="#{page.moments.followUps.collapse}">
+          <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+          <span th:text="${#messages.msg('page.moments.followUps.expand', #lists.size(moment.spec.followUps))}"></span>
+        </button>
+      </section>
       <div class="journal-operation">
         <span class="journal-operation-item">
           <a class="like" th:data-id="${moment.metadata.name}" th:aria-label="${(moment.stats.upvote != 0)? moment.stats.upvote : #messages.msg('page.moments.upvote')}"
