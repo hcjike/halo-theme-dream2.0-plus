@@ -788,7 +788,8 @@ const commonContext = {
      */
     $('.navbar-slideout-menu .panel-body').each(function () {
       const $body = $(this)
-      const active = $body.find('.current').length > 0
+      /* 语言面板默认收起，避免打开抽屉时直接展示语言列表，仍可由用户点击展开 */
+      const active = !$body.closest('.navbar-slideout-lang').length && $body.find('.current').length > 0
       $body.toggle(active)
       $body.siblings('.panel').toggleClass('in', active)
     })
