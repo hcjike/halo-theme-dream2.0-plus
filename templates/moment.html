@@ -47,7 +47,6 @@
            th:with="emotion = ${moment.spec.emotion}"
            th:attr="aria-label=#{page.moments.emotion.ariaLabel}">
         <span class="journal-emotion-item journal-emotion-mood" th:if="${!#strings.isEmpty(emotion.mood)}">
-          <i class="ri-emotion-line" aria-hidden="true"></i>
           <span th:text="${emotion.mood}"></span>
         </span>
         <span class="journal-emotion-item" th:if="${!#strings.isEmpty(emotion.weather)}"
