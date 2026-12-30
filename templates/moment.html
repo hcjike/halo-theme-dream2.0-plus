@@ -71,7 +71,7 @@
               th:each="followUp, followUpStat : ${moment.spec.followUps}"
               th:classappend="${(followUpFoldCount > 0 and followUpStat.count > followUpFoldCount) ? 'journal-follow-ups-extra' : (followUpFoldCount > 0 and followUpStat.count == followUpFoldCount and #lists.size(moment.spec.followUps) > followUpFoldCount ? 'journal-follow-ups-fold-end' : '')}">
             <time th:if="${followUp.createdAt != null}" th:datetime="${followUp.createdAt}"
-                  th:text="${#temporals.format(followUp.createdAt, 'yyyy-MM-dd HH:mm')}"></time>
+                  th:text="${#temporals.format(followUp.createdAt, theme.config.basic_info.global_time_format)}"></time>
             <p th:text="${followUp.content}"></p>
           </li>
         </ol>

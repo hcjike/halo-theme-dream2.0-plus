@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<th:block xmlns:th="https://www.thymeleaf.org"
+          th:insert="~{common/layout :: layout (showTitle = ${#messages.msg('page.photo.browser.title', title, site.title)}, canonical = @{/photos/{name}(name=${photo.metadata.name})}, content = ~{::content}, isPost = true, hideSidebar = false, baseEnableComment = ${true})}">
+  <th:block th:fragment="content">
+    <div class="card card-content photo-detail">
+      <div class="card-tab"><div>[[${title}]]</div></div>
+      <div class="photo-detail-stage main-content">
+        <div class="gallery-item">
+          <div data-fancybox="gallery" data-options='{"hash": false}'
+               th:href="${photo.spec.url}"
+               th:data-caption="${#strings.defaultString(photo.spec.description, photo.spec.displayName)}">
+            <img th:src="${thumbnail.gen(photo.spec.url, 'xl')}"
+                 th:srcset="|${thumbnail.gen(photo.spec.url, 's')} 400w,
+                             ${thumbnail.gen(photo.spec.url, 'm')} 800w,
+                             ${thumbnail.gen(photo.spec.url, 'l')} 1200w,
+                             ${thumbnail.gen(photo.spec.url, 'xl')} 1600w|"
+                 sizes="(max-width: 400px) 400px, (max-width: 800px) 800px, (max-width: 1200px) 1200px, (max-width: 1600px) 1600px"
+                 th:alt="${photo.spec.displayName}"/>
+          </div>
+        </div>
+      </div>
+      <div class="photo-detail-caption">
+        <blockquote class="photo-detail-desc" th:if="${!#strings.isEmpty(photo.spec.description)}" th:text="${photo.spec.description}"></blockquote>
+        <div class="photo-detail-tags" th:if="${!#lists.isEmpty(photo.spec.tags)}">
+          <span class="photo-detail-tag" th:each="tag : ${photo.spec.tags}" th:text="|#${tag}|"></span>
+        </div>
+        <div class="photo-detail-meta">
+          <th:block th:each="groupItem : ${photoFinder.groupBy()}"
+                    th:if="${!#strings.isEmpty(photo.spec.groupName) and groupItem.metadata.name == photo.spec.groupName}">
+            <span>
+              <i class="ri-folder-2-line" aria-hidden="true"></i>
+              <a th:href="@{${photoUrl.list(groupItem.metadata.name)}}" th:text="${groupItem.spec.displayName}"></a>
+            </span>
+          </th:block>
+          <span th:if="${photo.metadata.creationTimestamp != null}">
+            <i class="ri-calendar-line" aria-hidden="true"></i>
+            <time th:datetime="${photo.metadata.creationTimestamp}"
+                  th:text="${#dates.format(photo.metadata.creationTimestamp, theme.config.basic_info.global_time_format)}"></time>
+          </span>
+          <span>
+            <i class="ri-image-2-line" aria-hidden="true"></i>
+            <span th:text="${#messages.msg('page.photo.position', position, total)}"></span>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card card-content photo-detail-info"
+         th:if="${photo.exif != null and (photo.exif.model != null or photo.exif.lensModel != null or photo.exif.dateTimeOriginal != null or photo.exif.fNumber != null or photo.exif.exposureTime != null or photo.exif.iso != null or photo.exif.focalLength != null or photo.exif.imageWidth != null)}">
+      <div class="card-tab"><div th:text="#{page.photo.exif.title}"></div></div>
+      <dl class="photo-detail-specs">
+        <div th:if="${!#strings.isEmpty(photo.exif.make) or !#strings.isEmpty(photo.exif.model)}">
+          <dt th:text="#{page.photo.exif.camera}"></dt>
+          <dd th:text="${#strings.isEmpty(photo.exif.model) ? photo.exif.make : (#strings.isEmpty(photo.exif.make) ? photo.exif.model : photo.exif.make + ' ' + photo.exif.model)}"></dd>
+        </div>
+        <div th:if="${!#strings.isEmpty(photo.exif.lensModel)}">
+          <dt th:text="#{page.photo.exif.lens}"></dt>
+          <dd th:text="${photo.exif.lensModel}"></dd>
+        </div>
+        <div th:if="${photo.exif.dateTimeOriginal != null}">
+          <dt th:text="#{page.photo.exif.time}"></dt>
+          <dd th:text="${#temporals.format(photo.exif.dateTimeOriginal, theme.config.basic_info.global_time_format)}"></dd>
+        </div>
+        <div th:if="${photo.exif.fNumber != null}">
+          <dt th:text="#{page.photo.exif.aperture}"></dt>
+          <dd th:text="|f/${photo.exif.fNumber}|"></dd>
+        </div>
+        <div th:if="${!#strings.isEmpty(photo.exif.exposureTime)}">
+          <dt th:text="#{page.photo.exif.shutter}"></dt>
+          <dd th:text="|${photo.exif.exposureTime} s|"></dd>
+        </div>
+        <div th:if="${photo.exif.iso != null}">
+          <dt th:text="#{page.photo.exif.iso}"></dt>
+          <dd th:text="|ISO ${photo.exif.iso}|"></dd>
+        </div>
+        <div th:if="${photo.exif.focalLength != null}">
+          <dt th:text="#{page.photo.exif.focal}"></dt>
+          <dd th:text="|${photo.exif.focalLength} mm|"></dd>
+        </div>
+        <div th:if="${photo.exif.imageWidth != null and photo.exif.imageHeight != null}">
+          <dt th:text="#{page.photo.exif.size}"></dt>
+          <dd th:text="|${photo.exif.imageWidth} × ${photo.exif.imageHeight}|"></dd>
+        </div>
+      </dl>
+    </div>
+
+    <div class="card card-content photo-detail-nav" th:if="${prev != null or next != null or !#lists.isEmpty(neighbors)}">
+      <div class="photo-detail-nav-head">
+        <span class="photo-detail-nav-title" th:text="#{page.photo.neighbors}"></span>
+        <a class="photo-detail-back" th:href="${backUrl}">
+          <i class="ri-arrow-left-line" aria-hidden="true"></i>
+          <span th:text="#{page.photo.back}"></span>
+        </a>
+      </div>
+      <div class="photo-detail-rail" th:if="${!#lists.isEmpty(neighbors)}">
+        <a class="photo-detail-rail-arrow" th:if="${prev != null}" th:href="@{${photoUrl.detail(prev)}}"
+           th:title="#{page.photo.prev}" th:aria-label="#{page.photo.prev}">
+          <i class="ri-arrow-left-s-line" aria-hidden="true"></i>
+        </a>
+        <ul class="photo-detail-neighbors">
+          <li th:each="neighbor : ${neighbors}" th:classappend="${neighbor.metadata.name == photo.metadata.name} ? 'is-current'">
+            <a th:href="@{${photoUrl.detail(neighbor)}}"
+               th:attr="aria-current=${neighbor.metadata.name == photo.metadata.name ? 'page' : null}, title=${neighbor.spec.displayName}">
+              <img th:src="${thumbnail.gen(#strings.isEmpty(neighbor.spec.cover) ? neighbor.spec.url : neighbor.spec.cover, 's')}"
+                   th:alt="${neighbor.spec.displayName}" loading="lazy"/>
+              <span class="photo-detail-neighbor-label" th:text="${neighbor.spec.displayName}"></span>
+            </a>
+          </li>
+        </ul>
+        <a class="photo-detail-rail-arrow" th:if="${next != null}" th:href="@{${photoUrl.detail(next)}}"
+           th:title="#{page.photo.next}" th:aria-label="#{page.photo.next}">
+          <i class="ri-arrow-right-s-line" aria-hidden="true"></i>
+        </a>
+      </div>
+    </div>
+
+    <div class="card card-content comment-wrapper-z-index" id="comment-wrapper" th:if="${enableComment}">
+      <h3 class="comment-title">[[#{global.comment_title}]]</h3>
+      <halo:comment group="core.halo.run" kind="Photo" th:attr="name=${photo.metadata.name}"/>
+    </div>
+  </th:block>
+</th:block>
