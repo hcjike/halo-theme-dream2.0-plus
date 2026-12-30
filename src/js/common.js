@@ -321,25 +321,6 @@ const commonContext = {
       }
     })
   },
-  /* 照片页 JustifiedGallery 布局：行内图片就绪后整行一次性铺出，无闪烁无加载动画 */
-  initPhotosGallery() {
-    const $gallery = $('.photos-gallery')
-    // 非照片页、插件库未就绪或已初始化过则跳过
-    if ($gallery.length === 0 || !$.fn.justifiedGallery || $gallery.hasClass('justified-gallery')) return
-    $gallery.justifiedGallery({
-      rowHeight: 200,
-      maxRowHeight: false,
-      maxRowsCount: 0,
-      sizeRangeSuffixes: {},
-      lastRow: 'nojustify',
-      captions: false,
-      // 等待图片真实加载获得宽高比，已显示的布局不再变动
-      waitThumbnailsLoad: true,
-      margins: 10,
-      extension: /\.(jpe?g|png|gif|bmp|webp)$/,
-      cssAnimation: false,
-    })
-  },
   /* 初始化Mermaid：只渲染尚未渲染的 text-diagram，避免插件已渲染后对产物重复执行而报错 */
   initMermaid() {
     if (typeof mermaid === 'undefined' || mermaid === null) {
@@ -1592,7 +1573,6 @@ let timeLifeHour = -1
   /* DOM 就绪后：依赖完整 DOM 或外部库 */
   const ON_READY = [
     'initCarousel', 'sparkInput', 'websiteTime', 'initEffects', 'iniTaskItemDisabled',
-    'initPhotosGallery',
   ]
 
   /* 浏览器空闲时：不参与首屏 */

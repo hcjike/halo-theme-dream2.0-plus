@@ -649,9 +649,6 @@ swup.hooks.on('page:view', async () => {
 
   /* 初始化轮播 */
   runInit('initCarousel')
-  /* 相册页布局 */
-  runInit('initPhotosGallery')
-
   /* 内容区脚本暴露的初始化钩子 */
   window.tagcloudPjax && window.tagcloudPjax()
   /* 初始化日志界面 */
