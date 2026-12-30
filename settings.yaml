@@ -1540,6 +1540,20 @@ spec:
         - $formkit: switch
           onValue: true
           offValue: false
+          name: enable_journals_emotion
+          label: 瞬间页面-开启心情与天气显示
+          help: '开启后显示 PluginMoments 插件提供的心情、天气与位置信息。'
+          value: false
+        - $formkit: switch
+          onValue: true
+          offValue: false
+          name: enable_journals_follow_ups
+          label: 瞬间页面-开启后续记录
+          help: '开启后显示 PluginMoments 插件提供的后续记录。'
+          value: false
+        - $formkit: switch
+          onValue: true
+          offValue: false
           name: enable_journals_comment
           label: 瞬间页面-开启评论区
           value: true

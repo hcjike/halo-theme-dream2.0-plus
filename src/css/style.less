@@ -4303,12 +4303,12 @@ header.navbar + section.section,
       margin: 5px 0;
     }
 
-    &[data-content-type] > figcaption {
+    &:not(.hljs) > figcaption {
       color: var(--dark-d);
       font-style: italic;
     }
 
-    &:not([data-content-type]) > figcaption {
+    &.hljs > figcaption {
       display: flex;
       background: rgb(153 153 153 / 8%);
       padding: 0;
@@ -5580,6 +5580,15 @@ header.navbar + section.section,
       :last-child {
         margin-bottom: 0 !important;
       }
+
+      /* 编辑器可能在末尾补空段落，此时前一个组件块仍是可见的最后一块 */
+      > :nth-last-child(2):has(+ p:empty:last-child) {
+        margin-bottom: 0 !important;
+      }
+
+      > p:empty:last-child {
+        display: none;
+      }
     }
 
     &.fold {
@@ -5659,6 +5668,15 @@ header.navbar + section.section,
         border: 5px solid transparent;
         border-top-color: var(--main);
         pointer-events: none;
+      }
+
+      /* 心情比天气、位置稍重一些 */
+      &.journal-emotion-mood {
+        padding: 3px 12px;
+        border-color: var(--theme);
+        background: var(--bg-g);
+        color: var(--theme);
+        font-weight: 600;
       }
     }
   }

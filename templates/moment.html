@@ -10,6 +10,8 @@
   <th:block th:fragment="momentDetail (moment)">
     <div class="card card-content journal"
          th:with="supportMomentExtras = ${pluginFinder.available('PluginMoments', '>=1.20.0')},
+                  showEmotion = ${theme.config.page_config.enable_journals_emotion},
+                  showFollowUps = ${theme.config.page_config.enable_journals_follow_ups},
                   followUpFoldCount = ${!#strings.isEmpty(theme.config.page_config.journals_follow_ups_fold_count) ? #numbers.sequence(theme.config.page_config.journals_follow_ups_fold_count, theme.config.page_config.journals_follow_ups_fold_count)[0] : 0}">
       <p class="journal-date">
         <i class="ri-send-plane-line"></i>
@@ -38,14 +40,15 @@
         </div>
       </div>
       <div class="journal-emotion"
-           th:if="${supportMomentExtras and moment.spec.emotion != null
+           th:if="${supportMomentExtras and showEmotion and moment.spec.emotion != null
                    and (!#strings.isEmpty(moment.spec.emotion.mood)
                        or !#strings.isEmpty(moment.spec.emotion.weather)
                        or !#strings.isEmpty(moment.spec.emotion.location))}"
            th:with="emotion = ${moment.spec.emotion}"
            th:attr="aria-label=#{page.moments.emotion.ariaLabel}">
-        <span class="journal-emotion-item" th:if="${!#strings.isEmpty(emotion.mood)}"
-              th:data-tooltip="${emotion.mood}" th:text="${emotion.mood}"></span>
+        <span class="journal-emotion-item journal-emotion-mood" th:if="${!#strings.isEmpty(emotion.mood)}">
+          <span th:text="${emotion.mood}"></span>
+        </span>
         <span class="journal-emotion-item" th:if="${!#strings.isEmpty(emotion.weather)}"
               th:data-tooltip="${emotion.weather}">
           <i class="ri-cloudy-line" aria-hidden="true"></i>
@@ -58,7 +61,7 @@
         </span>
       </div>
       <section class="journal-follow-ups"
-               th:if="${supportMomentExtras and !#lists.isEmpty(moment.spec.followUps)}"
+               th:if="${supportMomentExtras and showFollowUps and !#lists.isEmpty(moment.spec.followUps)}"
                th:classappend="${followUpFoldCount > 0 and #lists.size(moment.spec.followUps) > followUpFoldCount} ? 'is-folded'"
                th:attr="aria-label=#{page.moments.followUps.ariaLabel}">
         <div class="journal-follow-ups-title">
