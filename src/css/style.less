@@ -5660,6 +5660,30 @@ header.navbar + section.section,
         border-top-color: var(--main);
         pointer-events: none;
       }
+
+      /* 心情比天气、位置更醒目 */
+      &.journal-emotion-mood {
+        gap: 6px;
+        padding: 4px 14px;
+        border-color: var(--theme);
+        background-color: var(--theme);
+        background-image: linear-gradient(135deg, rgb(255 255 255 / 22%), rgb(255 255 255 / 0%) 65%);
+        color: #fff;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        box-shadow: 0 4px 12px rgb(0 0 0 / 12%);
+
+        i {
+          color: #fff;
+          font-size: 1.1rem;
+        }
+
+        &:hover {
+          border-color: var(--theme);
+          color: #fff;
+          box-shadow: 0 6px 16px rgb(0 0 0 / 18%);
+        }
+      }
     }
   }
 
